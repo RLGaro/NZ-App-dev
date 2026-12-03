@@ -1652,9 +1652,9 @@ function swEtapeDetail(idx){
   if(e.photo){
     document.getElementById('etd-bg').style.backgroundImage = `url('${e.photo}')`;
   } else {
-    // Photo auto depuis Unsplash (sans clé, gratuit)
-    const kw = encodeURIComponent(e.nom.split(/[ —]/)[0] + ' New Zealand landscape');
-    document.getElementById('etd-bg').style.backgroundImage = `url('https://source.unsplash.com/1600x900/?${kw}')`;
+    // Photo par défaut : paysage NZ (source.unsplash.com est déprécié)
+    const DEFAULT_PHOTO = 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=1600&q=80&auto=format&fit=crop';
+    document.getElementById('etd-bg').style.backgroundImage = `url('${DEFAULT_PHOTO}')`;
   }
 
   // Badge type

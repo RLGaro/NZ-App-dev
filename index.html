@@ -1297,6 +1297,27 @@ function rebuildEtapeList(){
   el.innerHTML='';
   const currentIdx=getEtapeEnCoursIdx();
 
+  // ── Alertes de dates ──
+  const dateAlerts = [];
+  const withDates = etapes.map((e,i)=>({e,i})).filter(x=>x.e.du&&x.e.au);
+  for(let k=0;k<withDates.length-1;k++){
+    const a = withDates[k], b = withDates[k+1];
+    const auDate  = new Date(a.e.au);
+    const duDate  = new Date(b.e.du);
+    const gapDays = Math.round((duDate-auDate)/(1000*3600*24));
+    if(gapDays < 0){
+      dateAlerts.push(`⚠️ <b>${a.e.nom}</b> et <b>${b.e.nom}</b> se chevauchent de ${Math.abs(gapDays)} jour${Math.abs(gapDays)>1?'s':''}`);
+    } else if(gapDays > 1){
+      dateAlerts.push(`📅 ${gapDays} jours non planifiés entre <b>${a.e.nom}</b> et <b>${b.e.nom}</b>`);
+    }
+  }
+  if(dateAlerts.length){
+    const alertEl = document.createElement('div');
+    alertEl.style.cssText='margin:0 0 12px;background:rgba(255,160,80,.12);border:1px solid rgba(255,160,80,.35);border-radius:14px;padding:10px 14px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);';
+    alertEl.innerHTML = dateAlerts.map(a=>`<div style="font-family:'Aeonik',sans-serif;font-size:12px;color:rgba(255,200,120,.9);margin-bottom:3px;">${a}</div>`).join('');
+    el.appendChild(alertEl);
+  }
+
   const TYPE_PILL={
     must:{bg:'rgba(191,254,103,.15)',bd:'rgba(191,254,103,.28)',tx:'#BFFE67',lb:'Incontournable',path:'M12 2l2.9 6.3L22 9.3l-5 4.9 1.2 6.8L12 17.8l-6.2 3.2L7 14.2 2 9.3l7.1-1z'},
     pepite:{bg:'rgba(255,192,233,.15)',bd:'rgba(255,192,233,.28)',tx:'#FFC0E9',lb:'Pépite',path:'M12 3l5 5-5 13L7 8l5-5z M7 8h10'},
@@ -1514,6 +1535,7 @@ function deleteEtape(){
    ÉTAPE DÉTAIL
 ══════════════════════════════════════════════ */
 let detailEtapeIdx = -1;
+let detailWeatherCode = -1; // WMO code fetché pour l'étape en cours
 
 const TYPE_LABEL = { must:'Incontournable', pepite:'Pépite', work:'Work' };
 const TYPE_COLOR = { must:'#BFFE67', pepite:'#FFC0E9', work:'#8BBFFF' };
@@ -1525,23 +1547,23 @@ const TYPE_ICON  = {
 
 // Suggestions d'activités par étape (mots-clés dans le nom)
 const ACTI_SUGGESTIONS = {
-  'Auckland':          [{emoji:'🗼',nom:'Sky Tower',desc:'Vue panoramique à 328m'},{emoji:'🍷',nom:'Waiheke Island',desc:'Vignobles & plages en ferry'},{emoji:'🌊',nom:'Muriwai Beach',desc:'Plage de sable noir & gannet colony'},{emoji:'🏙️',nom:'Ponsonby & Viaduct',desc:'Bars, restos, street food'}],
-  'Hobbiton':          [{emoji:'🧙',nom:'Visite du village hobbit',desc:'La Comté grandeur nature'},{emoji:'🍺',nom:'Green Dragon Inn',desc:'Bière de la Comté'},{emoji:'📸',nom:'Photos au coucher du soleil',desc:'Lumière magique sur les collines'}],
-  'Rotorua':           [{emoji:'♨️',nom:'Whakarewarewa',desc:'Village géothermal maori'},{emoji:'🌲',nom:'Redwoods Forest',desc:'Treetop Walkway'},{emoji:'🧖',nom:'Polynesian Spa',desc:'Bains chauds avec vue sur le lac'},{emoji:'🏄',nom:'Luge Skyline',desc:'Descente en luge sur la colline'}],
-  'Tongariro':         [{emoji:'🌋',nom:'Tongariro Alpine Crossing',desc:'La randonnée la plus célèbre de NZ'},{emoji:'🏔️',nom:'Mt Ngauruhoe',desc:'Le vrai Mt Doom'},{emoji:'🏕️',nom:'Whakapapa Village',desc:'Point de départ du crossing'}],
-  'Wellington':        [{emoji:'🎬',nom:'Weta Workshop',desc:'Les effets spéciaux du LOTR'},{emoji:'🚡',nom:'Cable Car',desc:'Vue sur la baie'},{emoji:'🏛️',nom:'Te Papa Museum',desc:'Gratuit, incontournable'},{emoji:'🍻',nom:'Cuba Street',desc:'La rue la plus cool de Welly'}],
+  'Auckland':          [{emoji:'🗼',nom:'Sky Tower',desc:'Vue panoramique à 328m',indoor:true},{emoji:'🍷',nom:'Waiheke Island',desc:'Vignobles & plages en ferry'},{emoji:'🌊',nom:'Muriwai Beach',desc:'Plage de sable noir & gannet colony'},{emoji:'🏙️',nom:'Ponsonby & Viaduct',desc:'Bars, restos, street food',indoor:true}],
+  'Hobbiton':          [{emoji:'🧙',nom:'Visite du village hobbit',desc:'La Comté grandeur nature'},{emoji:'🍺',nom:'Green Dragon Inn',desc:'Bière de la Comté',indoor:true},{emoji:'📸',nom:'Photos au coucher du soleil',desc:'Lumière magique sur les collines'}],
+  'Rotorua':           [{emoji:'♨️',nom:'Whakarewarewa',desc:'Village géothermal maori',indoor:true},{emoji:'🌲',nom:'Redwoods Forest',desc:'Treetop Walkway'},{emoji:'🧖',nom:'Polynesian Spa',desc:'Bains chauds avec vue sur le lac',indoor:true},{emoji:'🏄',nom:'Luge Skyline',desc:'Descente en luge sur la colline'}],
+  'Tongariro':         [{emoji:'🌋',nom:'Tongariro Alpine Crossing',desc:'La randonnée la plus célèbre de NZ'},{emoji:'🏔️',nom:'Mt Ngauruhoe',desc:'Le vrai Mt Doom'},{emoji:'🏕️',nom:'Whakapapa Village',desc:'Point de départ du crossing',indoor:true}],
+  'Wellington':        [{emoji:'🎬',nom:'Weta Workshop',desc:'Les effets spéciaux du LOTR',indoor:true},{emoji:'🚡',nom:'Cable Car',desc:'Vue sur la baie'},{emoji:'🏛️',nom:'Te Papa Museum',desc:'Gratuit, incontournable',indoor:true},{emoji:'🍻',nom:'Cuba Street',desc:'La rue la plus cool de Welly',indoor:true}],
   'Abel Tasman':       [{emoji:'🚣',nom:'Kayak sea kayaking',desc:'Longer la côte en kayak'},{emoji:'🏖️',nom:'Plages du parc',desc:'Anchorage, Bark Bay, Onetahuti'},{emoji:'🚶',nom:'Abel Tasman Coast Track',desc:'Great Walk officielle'}],
-  'Queenstown':        [{emoji:'🪂',nom:'Saut en parachute',desc:'Au-dessus du lac Wakatipu'},{emoji:'🎿',nom:'Remarkables',desc:'Ski ou snowboard'},{emoji:'🤿',nom:'Bungy AJ Hackett',desc:'Kawarau Bridge'},{emoji:'🚢',nom:'TSS Earnslaw',desc:'Vieux vapeur sur le lac'}],
-  'Milford Sound':     [{emoji:'⛵',nom:'Croisière fiord',desc:'Entre les falaises verticales'},{emoji:'🚶',nom:'Milford Track',desc:'Great Walk légendaire'},{emoji:'🐬',nom:'Faune marine',desc:'Dauphins, pingouins, phoques'},{emoji:'🌊',nom:'Stirling Falls',desc:'Chute de 155m accessible en bateau'}],
-  'Wanaka':            [{emoji:'🌲',nom:'Roys Peak',desc:'Randonnée iconique vue sur le lac'},{emoji:'🌳',nom:'Wanaka Tree',desc:'Le willow le plus photographié du monde'},{emoji:'🎞️',nom:'Cinema Paradiso',desc:'Cinéma culte avec canapés & cookies'},{emoji:'🏄',nom:'Lac Wanaka',desc:'SUP, kayak, swim'}],
-  'Dunedin':           [{emoji:'🐧',nom:'Péninsule d\'Otago',desc:'Pingouins à yeux jaunes & albatros'},{emoji:'🏰',nom:'Larnach Castle',desc:'Seul château de NZ'},{emoji:'🚂',nom:'Taieri Gorge Railway',desc:'Train panoramique dans les gorges'}],
-  'Franz Josef':       [{emoji:'🧊',nom:'Vol hélico glacier',desc:'Atterrissage sur le glacier'},{emoji:'🚶',nom:'Rando au pied du glacier',desc:'Accès libre depuis le parking'},{emoji:'♨️',nom:'Glacier Hot Pools',desc:'Piscines chaudes en plein air'}],
+  'Queenstown':        [{emoji:'🪂',nom:'Saut en parachute',desc:'Au-dessus du lac Wakatipu'},{emoji:'🎿',nom:'Remarkables',desc:'Ski ou snowboard'},{emoji:'🤿',nom:'Bungy AJ Hackett',desc:'Kawarau Bridge'},{emoji:'🚢',nom:'TSS Earnslaw',desc:'Vieux vapeur sur le lac',indoor:true}],
+  'Milford Sound':     [{emoji:'⛵',nom:'Croisière fiord',desc:'Entre les falaises verticales',indoor:true},{emoji:'🚶',nom:'Milford Track',desc:'Great Walk légendaire'},{emoji:'🐬',nom:'Faune marine',desc:'Dauphins, pingouins, phoques'},{emoji:'🌊',nom:'Stirling Falls',desc:'Chute de 155m accessible en bateau'}],
+  'Wanaka':            [{emoji:'🌲',nom:'Roys Peak',desc:'Randonnée iconique vue sur le lac'},{emoji:'🌳',nom:'Wanaka Tree',desc:'Le willow le plus photographié du monde'},{emoji:'🎞️',nom:'Cinema Paradiso',desc:'Cinéma culte avec canapés & cookies',indoor:true},{emoji:'🏄',nom:'Lac Wanaka',desc:'SUP, kayak, swim'}],
+  'Dunedin':           [{emoji:'🐧',nom:'Péninsule d\'Otago',desc:'Pingouins à yeux jaunes & albatros'},{emoji:'🏰',nom:'Larnach Castle',desc:'Seul château de NZ',indoor:true},{emoji:'🚂',nom:'Taieri Gorge Railway',desc:'Train panoramique dans les gorges',indoor:true}],
+  'Franz Josef':       [{emoji:'🧊',nom:'Vol hélico glacier',desc:'Atterrissage sur le glacier'},{emoji:'🚶',nom:'Rando au pied du glacier',desc:'Accès libre depuis le parking'},{emoji:'♨️',nom:'Glacier Hot Pools',desc:'Piscines chaudes en plein air',indoor:true}],
   'Coromandel':        [{emoji:'🏖️',nom:'Cathedral Cove',desc:'Arche naturelle iconique'},{emoji:'⛏️',nom:'Hot Water Beach',desc:'Creuse ton propre jacuzzi'},{emoji:'🌲',nom:'Kuaotunu',desc:'Plage sauvage préservée'}],
-  'Paihia':            [{emoji:'⛵',nom:'Bay of Islands',desc:'Croisière entre 144 îles'},{emoji:'🐬',nom:'Swim with dolphins',desc:'Dauphins sauvages'},{emoji:'🏛️',nom:'Waitangi Treaty Grounds',desc:'Naissance de la NZ moderne'}],
-  'Brisbane':          [{emoji:'🌿',nom:'South Bank Parklands',desc:'Plage artificielle en ville'},{emoji:'🐨',nom:'Lone Pine Koala Sanctuary',desc:'Plus grand sanctuaire koalas du monde'},{emoji:'🏙️',nom:'Story Bridge Climb',desc:'Vue 360° sur Brisbane'}],
-  'Gold Coast':        [{emoji:'🌊',nom:'Surfers Paradise',desc:'Plage emblématique'},{emoji:'🌲',nom:'Springbrook National Park',desc:'Cascades & forêt subtropicale'},{emoji:'🎢',nom:'Movie World',desc:'Warner Bros Theme Park'}],
+  'Paihia':            [{emoji:'⛵',nom:'Bay of Islands',desc:'Croisière entre 144 îles'},{emoji:'🐬',nom:'Swim with dolphins',desc:'Dauphins sauvages'},{emoji:'🏛️',nom:'Waitangi Treaty Grounds',desc:'Naissance de la NZ moderne',indoor:true}],
+  'Brisbane':          [{emoji:'🌿',nom:'South Bank Parklands',desc:'Plage artificielle en ville'},{emoji:'🐨',nom:'Lone Pine Koala Sanctuary',desc:'Plus grand sanctuaire koalas du monde',indoor:true},{emoji:'🏙️',nom:'Story Bridge Climb',desc:'Vue 360° sur Brisbane'}],
+  'Gold Coast':        [{emoji:'🌊',nom:'Surfers Paradise',desc:'Plage emblématique'},{emoji:'🌲',nom:'Springbrook National Park',desc:'Cascades & forêt subtropicale'},{emoji:'🎢',nom:'Movie World',desc:'Warner Bros Theme Park',indoor:true}],
   'Byron Bay':         [{emoji:'🏄',nom:'Surf à The Pass',desc:'Vague longue, débutants bienvenus'},{emoji:'🦅',nom:'Phare de Byron Bay',desc:'Point le plus à l\'est d\'Australie'},{emoji:'🌅',nom:'Sunrise au phare',desc:'Tradition locale'}],
-  'Sydney':            [{emoji:'🎭',nom:'Opéra de Sydney',desc:'Visite guidée ou spectacle'},{emoji:'🌁',nom:'Harbour Bridge Climb',desc:'Au sommet du pont'},{emoji:'🏖️',nom:'Bondi Beach',desc:'La plage mythique'},{emoji:'🍽️',nom:'The Rocks',desc:'Quartier historique & marchés'}],
+  'Sydney':            [{emoji:'🎭',nom:'Opéra de Sydney',desc:'Visite guidée ou spectacle',indoor:true},{emoji:'🌁',nom:'Harbour Bridge Climb',desc:'Au sommet du pont'},{emoji:'🏖️',nom:'Bondi Beach',desc:'La plage mythique'},{emoji:'🍽️',nom:'The Rocks',desc:'Quartier historique & marchés',indoor:true}],
 };
 
 function getActiSuggestions(nomEtape){
@@ -1570,7 +1592,14 @@ function swEtapeDetail(idx){
   const e = etapes[idx];
   if(!e) return;
 
-  document.getElementById('etd-bg').style.backgroundImage = e.photo ? `url('${e.photo}')` : 'none';
+  detailWeatherCode = -1;
+  if(e.photo){
+    document.getElementById('etd-bg').style.backgroundImage = `url('${e.photo}')`;
+  } else {
+    // Photo auto depuis Unsplash (sans clé, gratuit)
+    const kw = encodeURIComponent(e.nom.split(/[ —]/)[0] + ' New Zealand landscape');
+    document.getElementById('etd-bg').style.backgroundImage = `url('https://source.unsplash.com/1600x900/?${kw}')`;
+  }
 
   // Badge type
   const badge = document.getElementById('etd-type-badge');
@@ -1620,9 +1649,11 @@ function swEtapeDetail(idx){
       .then(r=>r.json()).then(d=>{
         const temp = Math.round(d.current.temperature_2m);
         const code = d.current.weathercode;
+        detailWeatherCode = code;
         const label = WMO_LABEL[code]||'—';
         const emoji = WMO_EMOJI[code]||'🌡️';
         infosRow.innerHTML = depuisCard + dureeCard + CARDW('Météo', emoji+' '+temp+'°', label);
+        renderEtdActivites(); // re-render avec météo connue (tri indoor si pluie)
       }).catch(()=>{
         infosRow.innerHTML = depuisCard + dureeCard + CARDW('Météo','—','Hors ligne');
       });
@@ -1701,10 +1732,15 @@ function renderEtdActivites(){
   // Suggestions (uniquement si aucune activité)
   const sugEl = document.getElementById('etd-acti-suggestions'); if(!sugEl) return;
   if(e.activites.length > 0){ sugEl.innerHTML=''; return; }
-  const sugs = getActiSuggestions(e.nom);
+  let sugs = getActiSuggestions(e.nom);
   if(sugs.length === 0){ sugEl.innerHTML=''; return; }
+  // Si mauvaise météo (pluie, brouillard, orage — WMO >= 45), trier indoor en premier
+  const badWeather = detailWeatherCode >= 45;
+  if(badWeather) sugs = [...sugs].sort((a,b)=>(b.indoor?1:0)-(a.indoor?1:0));
+  const weatherHint = badWeather ? `<div style="font-family:'Aeonik',sans-serif;font-size:10px;color:rgba(255,192,233,.7);margin-bottom:4px;">🌧 Météo mitigée — activités abritées en premier</div>` : '';
   sugEl.innerHTML = `
-    <div style="font-family:'Aeonik',sans-serif;font-size:10px;font-weight:700;color:rgba(255,255,255,.25);text-transform:uppercase;letter-spacing:.6px;padding:10px 0 6px;">Suggestions</div>
+    <div style="font-family:'Aeonik',sans-serif;font-size:10px;font-weight:700;color:rgba(255,255,255,.25);text-transform:uppercase;letter-spacing:.6px;padding:10px 0 4px;">Suggestions</div>
+    ${weatherHint}
     ${sugs.map((s,i)=>`
     <div style="display:flex;align-items:flex-start;gap:9px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05);">
       <div style="width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;">${s.emoji}</div>
@@ -1837,12 +1873,28 @@ function renderEtdResas(){
     sec.innerHTML='<div style="background:rgba(191,254,103,.08);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(191,254,103,.22);border-radius:16px;padding:11px 15px;font-family:\'Aeonik\',sans-serif;font-size:12px;color:rgba(191,254,103,.5);">Aucune réservation liée</div>';
     return;
   }
-  sec.innerHTML = linked.map(r=>`
+  // Tri par date max croissante (réservations urgentes en premier)
+  const sortedLinked = [...linked].sort((a,b)=>{
+    if(!a.dateMax && !b.dateMax) return 0;
+    if(!a.dateMax) return 1; if(!b.dateMax) return -1;
+    return new Date(a.dateMax)-new Date(b.dateMax);
+  });
+  const today = new Date(); today.setHours(0,0,0,0);
+  sec.innerHTML = sortedLinked.map(r=>{
+    let countdown = '';
+    if(!r.done && r.dateMax){
+      const diff = Math.ceil((new Date(r.dateMax)-today)/(1000*3600*24));
+      if(diff > 0) countdown = `<span style="font-size:10px;color:rgba(255,192,233,.7);"> · dans ${diff}j</span>`;
+      else if(diff === 0) countdown = `<span style="font-size:10px;color:#ff8585;"> · aujourd'hui !</span>`;
+      else countdown = `<span style="font-size:10px;color:#ff8585;"> · expiré</span>`;
+    }
+    return `
     <div style="background:${r.done?'rgba(191,254,103,.1)':'rgba(255,192,233,.13)'};border:1px solid ${r.done?'rgba(191,254,103,.35)':'rgba(255,192,233,.42)'};border-radius:16px;padding:11px 15px;display:flex;align-items:center;gap:10px;margin-bottom:8px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);">
       <div style="width:7px;height:7px;border-radius:50%;background:${r.done?'#BFFE67':'#FFC0E9'};flex-shrink:0;"></div>
       <div style="flex:1;font-family:'Aeonik',sans-serif;font-size:12px;font-weight:700;color:${r.done?'#BFFE67':'#FFC0E9'};text-transform:uppercase;letter-spacing:.6px;">${r.nom}</div>
-      <div style="font-family:'Aeonik',sans-serif;font-size:11px;color:rgba(255,255,255,.55);">${r.done?'✓ Confirmé':'En attente'}</div>
-    </div>`).join('');
+      <div style="font-family:'Aeonik',sans-serif;font-size:11px;color:rgba(255,255,255,.55);">${r.done?'✓ Confirmé':'En attente'}${countdown}</div>
+    </div>`;
+  }).join('');
 }
 
 function triggerEtdPhoto(){

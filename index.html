@@ -1751,49 +1751,68 @@ function renderEtdBudget(){
   const nuits = Math.round((new Date(e.au)-new Date(e.du))/(1000*3600*24));
   const jours = nuits+1;
 
-  // Prévisionnel par catégorie (NZD, 2 personnes)
+  // ── Budget prévu SMART ──────────────────────────────
+  // Répartition proportionnelle du budget global + bonus activités
+  let smartBudget = 0;
+  if(BUDGET_TOTAL > 0){
+    const tripTotalDays = etapes.reduce((s,et)=>{
+      if(!et.du||!et.au) return s;
+      return s + Math.round((new Date(et.au)-new Date(et.du))/(1000*3600*24)) + 1;
+    }, 0);
+    const share = tripTotalDays > 0 ? jours / tripTotalDays : 0;
+    const baseShare = Math.round(BUDGET_TOTAL * share);
+    const activitiesBonus = (e.activites?.length||0) * 100;
+    smartBudget = baseShare + activitiesBonus;
+  } else {
+    // Fallback si pas de budget global : estimation empirique
+    smartBudget = nuits*55 + jours*80 + Math.round(nuits*25);
+  }
+
+  // Prévisionnel par catégorie
   const prevLines = [
     {cat:'Camping / hébergement', montant: nuits*55, sub: nuits+' nuits × 55 NZD'},
     {cat:'Nourriture', montant: jours*80, sub: jours+' jours × 80 NZD (×2)'},
-    {cat:'Carburant', montant: Math.round(nuits*25), sub:'~25 NZD/jour estimé'},
+    {cat:'Carburant', montant: Math.round(nuits*25), sub:'~25 NZD/jour'},
+    ...(e.activites?.length?[{cat:'Activités', montant:e.activites.length*100, sub:e.activites.length+' activité(s) × ~100 NZD'}]:[]),
   ];
   const totalPrev = prevLines.reduce((s,l)=>s+l.montant,0);
 
-  // Dépenses réelles liées (par mot-clé)
+  // Dépenses réelles liées
   const keyword = e.nom.toLowerCase().split(/[ —\-]/)[0];
   const linked = depenses.filter(d=>d.titre&&d.titre.toLowerCase().includes(keyword));
   const totalReal = linked.reduce((s,d)=>s+(d.montant||0),0);
 
   const budget = e.budget||0;
-  const restant = (budget||totalPrev) - totalReal;
+  const ref = budget||smartBudget;
+  const restant = ref - totalReal;
 
   sec.innerHTML = `
-    <!-- Budget prévu perso -->
     <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.07);margin-bottom:10px;">
-      <div style="font-family:'Aeonik',sans-serif;font-size:12px;color:rgba(255,255,255,.5);">Budget perso</div>
+      <div>
+        <div style="font-family:'Aeonik',sans-serif;font-size:12px;color:rgba(255,255,255,.5);">Budget prévu</div>
+        ${BUDGET_TOTAL>0?`<div style="font-family:'Aeonik',sans-serif;font-size:10px;color:rgba(255,255,255,.3);">Basé sur ${fmtNum(BUDGET_TOTAL)} NZD total voyage</div>`:''}
+      </div>
       <div style="display:flex;align-items:center;gap:6px;">
-        <input id="etd-budget-input" type="number" value="${budget||''}" placeholder="${totalPrev}" style="width:72px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:5px 8px;font-family:'Aeonik',sans-serif;font-size:13px;font-weight:700;color:#fff;outline:none;text-align:right;" onchange="saveEtdBudget()">
+        <input id="etd-budget-input" type="number" value="${budget||''}" placeholder="${smartBudget}" style="width:72px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:5px 8px;font-family:'Aeonik',sans-serif;font-size:13px;font-weight:700;color:#fff;outline:none;text-align:right;" onchange="saveEtdBudget()">
         <span style="font-family:'Aeonik',sans-serif;font-size:11px;color:rgba(255,255,255,.35);">NZD</span>
       </div>
     </div>
-    <!-- Prévisionnel -->
     <div style="font-family:'Aeonik',sans-serif;font-size:9px;font-weight:700;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;">Prévisionnel estimé</div>
     ${prevLines.map(l=>`
     <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;">
       <div>
-        <div style="font-family:'Aeonik',sans-serif;font-size:12px;color:rgba(255,255,255,.65);">${l.cat}</div>
+        <div style="font-family:'Aeonik',sans-serif;font-size:12px;color:rgba(255,255,255,.6);">${l.cat}</div>
         <div style="font-family:'Aeonik',sans-serif;font-size:10px;color:rgba(255,255,255,.3);">${l.sub}</div>
       </div>
-      <div style="font-family:'Aeonik',sans-serif;font-size:13px;font-weight:700;color:rgba(255,255,255,.65);">${fmtNum(l.montant)} NZD</div>
+      <div style="font-family:'Aeonik',sans-serif;font-size:13px;font-weight:700;color:rgba(255,255,255,.6);">${fmtNum(l.montant)} NZD</div>
     </div>`).join('')}
     <div style="display:flex;justify-content:space-between;padding:8px 0 2px;border-top:1px solid rgba(255,255,255,.1);margin-top:6px;">
       <div style="font-family:'Aeonik',sans-serif;font-size:13px;font-weight:700;color:#fff;">Total estimé</div>
       <div style="font-family:'Aeonik',sans-serif;font-size:14px;font-weight:700;color:#FFC0E9;">${fmtNum(totalPrev)} NZD</div>
     </div>
-    ${linked.length>0||totalReal>0?`
-    <!-- Réel -->
+    ${totalReal>0?`
     <div style="border-top:1px solid rgba(255,255,255,.07);margin-top:12px;padding-top:10px;">
-      <div style="font-family:'Aeonik',sans-serif;font-size:9px;font-weight:700;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;">Dépenses réelles</div>
+      <div style="font-family:'Aeonik',sans-serif;font-size:9px;font-weight:700;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;">Dépenses enregistrées</div>
       ${linked.map(d=>`<div style="display:flex;justify-content:space-between;padding:4px 0;font-family:'Aeonik',sans-serif;font-size:12px;"><span style="color:rgba(255,255,255,.5);">${d.titre}</span><span style="color:#FFC0E9;font-weight:700;">-${fmtNum(d.montant)} NZD</span></div>`).join('')}
       <div style="display:flex;justify-content:space-between;padding:8px 0 2px;border-top:1px solid rgba(255,255,255,.07);margin-top:4px;">
         <div style="font-family:'Aeonik',sans-serif;font-size:13px;font-weight:700;color:#fff;">Reste à prévoir</div>
@@ -1816,9 +1835,9 @@ function renderEtdResas(){
     sec.innerHTML='<div style="font-family:\'Aeonik\',sans-serif;font-size:12px;color:rgba(255,255,255,.25);padding:10px 0 2px;">Aucune réservation liée</div>';
     return;
   }
-  sec.innerHTML = linked.map(r=>`
-    <div style="display:flex;align-items:center;gap:10px;padding:9px 10px;margin:4px 0;border-radius:12px;background:${r.done?'rgba(191,254,103,.1)':'rgba(255,192,233,.1)'};border:1px solid ${r.done?'rgba(191,254,103,.2)':'rgba(255,192,233,.2)'};">
-      <div style="width:7px;height:7px;border-radius:50%;background:${r.done?'#BFFE67':'#FFC0E9'};flex-shrink:0;"></div>
+  sec.innerHTML = linked.map((r,i)=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:9px 0;${i<linked.length-1?'border-bottom:1px solid rgba(255,255,255,.07);':''}">
+      <div style="width:8px;height:8px;border-radius:50%;background:${r.done?'#BFFE67':'#FFC0E9'};flex-shrink:0;box-shadow:0 0 6px ${r.done?'#BFFE6799':'#FFC0E999'};"></div>
       <div style="flex:1;font-family:'Aeonik',sans-serif;font-size:13px;font-weight:500;color:#fff;">${r.nom}</div>
       <div style="font-family:'Aeonik',sans-serif;font-size:10px;font-weight:700;color:${r.done?'#BFFE67':'#FFC0E9'};">${r.done?'✓ Confirmé':'En attente'}</div>
     </div>`).join('');

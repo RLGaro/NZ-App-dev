@@ -276,6 +276,20 @@ body{min-height:100vh;background:#111;display:flex;justify-content:center;align-
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-firestore-compat.js"></script>
+<script>
+  firebase.initializeApp({
+    apiKey:"AIzaSyDT7zf0C1dEJkyidpMVf392kVVhFd4ZsAo",
+    authDomain:"nz-pvt-2027.firebaseapp.com",
+    projectId:"nz-pvt-2027",
+    storageBucket:"nz-pvt-2027.firebasestorage.app",
+    messagingSenderId:"415189552557",
+    appId:"1:415189552557:web:0a9f73833e4a767313e524"
+  });
+  const db = firebase.firestore();
+  db.enablePersistence().catch(()=>{});
+</script>
 </head>
 <body>
 <div id="app">
@@ -675,26 +689,79 @@ body{min-height:100vh;background:#111;display:flex;justify-content:center;align-
 
 </div>
 <script>
-// ── Persistence ──
-const STORAGE_KEY = 'nz_pvt_2027_v3'; // v3 = 47 étapes, ordre carte.html + Taranaki après Tongariro
+// ── Persistence (Firebase Firestore — collaboratif temps réel) ──
+const STORAGE_KEY = 'nz_pvt_2027_v3'; // conservé pour migration localStorage → Firestore
+const RESA_KEY    = 'nz_pvt_resas_v1'; // conservé pour migration
+
+let _saveTimer = null;
 function saveData(){
-  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify({ etapes, depenses, revenus, BUDGET_TOTAL })); }catch(e){}
+  clearTimeout(_saveTimer);
+  _saveTimer = setTimeout(()=>{
+    db.collection('trip').doc('data').set({ etapes, depenses, revenus, BUDGET_TOTAL })
+      .catch(e => console.warn('saveData:', e));
+  }, 400);
 }
-function loadData(){
-  try{
-    const raw=localStorage.getItem(STORAGE_KEY);
-    if(!raw)return;
-    const d=JSON.parse(raw);
-    if(Array.isArray(d.etapes)&&d.etapes.length) etapes=d.etapes;
-    if(Array.isArray(d.depenses)) depenses=d.depenses;
-    if(Array.isArray(d.revenus)) revenus=d.revenus;
-    if(d.BUDGET_TOTAL>0) BUDGET_TOTAL=d.BUDGET_TOTAL;
-  }catch(e){}
+function saveResas(){
+  db.collection('trip').doc('resas').set({
+    states: resas.map(r => ({ id:r.id, done:r.done }))
+  }).catch(e => console.warn('saveResas:', e));
 }
 function resetData(){
   if(!confirm('Réinitialiser toutes les données ?')) return;
+  db.collection('trip').doc('data').delete().catch(()=>{});
+  db.collection('trip').doc('resas').delete().catch(()=>{});
   localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(RESA_KEY);
   location.reload();
+}
+function initFirebase(){
+  // ── Données principales ──
+  db.collection('trip').doc('data').onSnapshot(snap => {
+    if(snap.exists){
+      const d = snap.data();
+      if(Array.isArray(d.etapes) && d.etapes.length) etapes = d.etapes;
+      if(Array.isArray(d.depenses)) depenses = d.depenses;
+      if(Array.isArray(d.revenus)) revenus = d.revenus;
+      if(d.BUDGET_TOTAL > 0) BUDGET_TOTAL = d.BUDGET_TOTAL;
+      // Migration photos (injecte les nouvelles photos sans écraser le reste)
+      const map={};
+      DEFAULT_ETAPES.forEach(e => { map[e.nom]=e.photo; });
+      let changed=false;
+      etapes.forEach(e => { if(map[e.nom]&&e.photo!==map[e.nom]){ e.photo=map[e.nom]; changed=true; }});
+      if(changed) saveData();
+    } else {
+      // Premier lancement — migre depuis localStorage si dispo
+      try{
+        const raw=localStorage.getItem(STORAGE_KEY);
+        if(raw){ const loc=JSON.parse(raw);
+          if(Array.isArray(loc.etapes)&&loc.etapes.length) etapes=loc.etapes;
+          if(Array.isArray(loc.depenses)) depenses=loc.depenses;
+          if(Array.isArray(loc.revenus)) revenus=loc.revenus;
+          if(loc.BUDGET_TOTAL>0) BUDGET_TOTAL=loc.BUDGET_TOTAL;
+        }
+      }catch(e){}
+      saveData(); // seed Firestore
+    }
+    updateBudget(); rebuildEtapeList(); updateHomeNotif();
+  }, err => console.warn('Firestore data:', err));
+
+  // ── Réservations ──
+  db.collection('trip').doc('resas').onSnapshot(snap => {
+    if(snap.exists){
+      const saved = snap.data().states || [];
+      resas.forEach(r => { const s=saved.find(x=>x.id===r.id); if(s) r.done=!!s.done; });
+    } else {
+      try{
+        const raw=localStorage.getItem(RESA_KEY);
+        if(raw){ const saved=JSON.parse(raw);
+          if(Array.isArray(saved)) resas.forEach(r=>{ const s=saved.find(x=>x.id===r.id); if(s) r.done=!!s.done; });
+        }
+      }catch(e){}
+      saveResas(); // seed Firestore
+    }
+    if(typeof renderResaList==='function') renderResaList();
+    updateHomeNotif();
+  }, err => console.warn('Firestore resas:', err));
 }
 
 // ── Data ──
@@ -1457,21 +1524,11 @@ function sw(tab){
   if(tab==='carte'){ setTimeout(()=>{ initMap(); if(nzMap) nzMap.invalidateSize(); },80); }
 }
 
-loadData();
-loadResas();
-// Migration photos : met à jour les photos des étapes sauvegardées sans perdre le reste
-(function migratePhotos(){
-  const map={};
-  DEFAULT_ETAPES.forEach(e=>{ map[e.nom]=e.photo; });
-  let changed=false;
-  etapes.forEach(e=>{ if(map[e.nom]&&e.photo!==map[e.nom]){ e.photo=map[e.nom]; changed=true; } });
-  if(changed) saveData();
-})();
+initFirebase(); // charge les données depuis Firestore + écoute les mises à jour en temps réel
 
 // ══════════════════════════════════════════
 // SYSTÈME DE RÉSERVATIONS SMART
 // ══════════════════════════════════════════
-const RESA_KEY = 'nz_pvt_resas_v1';
 const DEFAULT_RESAS = [
   { id:'r01', nom:'Hobbiton — visite guidée', etape:'Hobbiton', leadDays:30, notes:'Sold out vite, choisir 10h ou 14h', done:false },
   { id:'r02', nom:'Tongariro Alpine Crossing', etape:'Tongariro — Croisement Alpin', leadDays:21, notes:'Passes obligatoires en haute saison', done:false },
@@ -1485,19 +1542,7 @@ const DEFAULT_RESAS = [
 ];
 let resas = JSON.parse(JSON.stringify(DEFAULT_RESAS));
 
-function loadResas(){
-  try{
-    const raw=localStorage.getItem(RESA_KEY);
-    if(!raw)return;
-    const saved=JSON.parse(raw);
-    if(Array.isArray(saved)){
-      resas.forEach(r=>{ const s=saved.find(x=>x.id===r.id); if(s) r.done=!!s.done; });
-    }
-  }catch(e){}
-}
-function saveResas(){
-  try{ localStorage.setItem(RESA_KEY, JSON.stringify(resas.map(r=>({id:r.id,done:r.done})))); }catch(e){}
-}
+// loadResas et saveResas sont définis dans le bloc Persistence (Firebase)
 
 function getResaDeadline(resa){
   // Find matching étape

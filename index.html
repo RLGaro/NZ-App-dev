@@ -1731,8 +1731,20 @@ window.addEventListener('resize',fitToScreen);
     rafId=requestAnimationFrame(rotateSpin);
   }
 
+  // Remonte au premier parent scrollable et vérifie qu'il est en haut
+  function scrollableAtTop(el){
+    while(el && el !== document.body){
+      const st=el.scrollTop;
+      const oh=el.offsetHeight, sh=el.scrollHeight;
+      if(sh>oh && st>2) return false; // scrollable et pas en haut
+      el=el.parentElement;
+    }
+    return true;
+  }
+
   document.addEventListener('touchstart', e=>{
     if(e.target.closest('#resa-panel')) return;
+    if(!scrollableAtTop(e.target)) return; // un parent scroll pas encore en haut
     startY=e.touches[0].clientY;
     pulling=true; triggered=false;
   },{passive:true});
@@ -1741,13 +1753,12 @@ window.addEventListener('resize',fitToScreen);
     if(!pulling) return;
     const dy=e.touches[0].clientY - startY;
     if(dy<=0){ indicator.style.height='0'; spin.style.opacity='0'; return; }
-    // Bloque le scroll natif du navigateur pendant le pull
     e.preventDefault();
-    const h=Math.min(dy*0.55, 60);
+    const h=Math.min(dy*0.5, 60);
     indicator.style.height=h+'px';
-    spin.style.opacity= dy>25 ? '1' : '0';
+    spin.style.opacity= dy>40 ? '1' : '0';
     if(!rafId) rotateSpin();
-    if(dy>70) triggered=true;
+    if(dy>110) triggered=true; // seuil relevé à 110px
   },{passive:false});
 
   async function doRefresh(){

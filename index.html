@@ -702,7 +702,7 @@ body{min-height:100vh;background:#111;display:flex;justify-content:center;align-
 
       <!-- Activités & hotspots -->
       <div style="font-family:'Aeonik',sans-serif;font-size:10px;font-weight:700;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;padding-left:2px;">Activités & hotspots</div>
-      <div style="background:rgba(255,192,233,.06);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,192,233,.2);border-radius:18px;padding:4px 14px 14px;margin-bottom:20px;">
+      <div style="background:rgba(255,255,255,.08);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:4px 14px 14px;margin-bottom:20px;">
         <div id="etd-activites-list"></div>
         <div id="etd-acti-suggestions"></div>
         <div id="etd-acti-form" style="display:none;padding:10px 0 2px;border-top:1px solid rgba(255,255,255,.07);">
@@ -711,7 +711,7 @@ body{min-height:100vh;background:#111;display:flex;justify-content:center;align-
             <div onclick="addEtdActivite()" style="background:#FFC0E9;border-radius:10px;padding:9px 14px;font-family:'Aeonik',sans-serif;font-size:12px;font-weight:700;color:#7a2040;cursor:pointer;white-space:nowrap;">Ajouter</div>
           </div>
         </div>
-        <div onclick="toggleEtdActiForm()" style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px;padding:9px;background:rgba(255,192,233,.06);border:1px dashed rgba(255,192,233,.38);border-radius:12px;cursor:pointer;font-family:'Aeonik',sans-serif;font-size:12px;font-weight:600;color:#FFC0E9;">
+        <div onclick="toggleEtdActiForm()" style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px;padding:9px;background:rgba(255,255,255,.06);border:1px dashed rgba(255,255,255,.18);border-radius:12px;cursor:pointer;font-family:'Aeonik',sans-serif;font-size:12px;font-weight:600;color:rgba(255,255,255,.45);">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
           Ajouter une activité
         </div>
@@ -1688,7 +1688,7 @@ function renderEtdActivites(){
   const list = document.getElementById('etd-activites-list'); if(!list) return;
   list.innerHTML = e.activites.map((a,i)=>`
     <div style="display:flex;align-items:flex-start;gap:9px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07);">
-      <div style="width:32px;height:32px;border-radius:9px;background:rgba(255,192,233,.1);border:1px solid rgba(255,192,233,.18);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;">${a.emoji||'📍'}</div>
+      <div style="width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;">${a.emoji||'📍'}</div>
       <div style="flex:1;min-width:0;">
         <div style="font-family:'Aeonik',sans-serif;font-size:13px;font-weight:600;color:#fff;">${a.nom}</div>
         ${a.desc?`<div style="font-family:'Aeonik',sans-serif;font-size:11px;color:rgba(255,255,255,.4);margin-top:1px;">${a.desc}</div>`:''}

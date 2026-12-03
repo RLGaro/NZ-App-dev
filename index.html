@@ -616,21 +616,6 @@ body{min-height:100vh;background:#111;display:flex;justify-content:center;align-
     <div id="et-list"></div>
     <div style="height:30px;"></div>
   </div>
-  <!-- Modal confirmation suppression (générique) -->
-  <div id="confirm-modal" style="display:none;position:absolute;inset:0;background:rgba(0,0,0,.72);z-index:50;align-items:center;justify-content:center;backdrop-filter:blur(8px);">
-    <div style="margin:0 24px;background:rgba(255,255,255,.15);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.25);border-radius:24px;padding:28px 24px 20px;width:calc(100% - 48px);">
-      <div style="width:44px;height:44px;border-radius:50%;background:rgba(255,192,233,.12);border:1px solid rgba(255,192,233,.25);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><polyline points="3 6 5 6 21 6" stroke="#FFC0E9" stroke-width="2" stroke-linecap="round"/><path d="M19 6l-1 14H6L5 6M10 11v6M14 11v6M9 6V4h6v2" stroke="#FFC0E9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </div>
-      <div style="font-family:'Aeonik',sans-serif;font-size:18px;font-weight:700;color:#fff;margin-bottom:8px;text-align:center;" id="confirm-modal-title">Supprimer ?</div>
-      <div style="font-family:'Aeonik',sans-serif;font-size:14px;color:rgba(255,255,255,.45);margin-bottom:4px;text-align:center;" id="confirm-modal-name"></div>
-      <div style="font-family:'Aeonik',sans-serif;font-size:12px;color:rgba(255,255,255,.3);margin-bottom:24px;text-align:center;">Cette action est irréversible.</div>
-      <div style="display:flex;flex-direction:column;gap:8px;">
-        <div id="confirm-modal-btn" onclick="" style="text-align:center;font-family:'Aeonik',sans-serif;font-size:14px;font-weight:700;color:#7a2040;padding:14px;background:#FFC0E9;border-radius:14px;cursor:pointer;">Supprimer définitivement</div>
-        <div onclick="closeConfirmModal()" style="text-align:center;font-family:'Aeonik',sans-serif;font-size:14px;font-weight:700;color:#fff;padding:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:14px;cursor:pointer;">Annuler</div>
-      </div>
-    </div>
-  </div>
   <!-- Ancien modal (alias pour la compat) -->
   <div id="et-confirm-modal" style="display:none;"></div>
 </div>
@@ -696,6 +681,22 @@ body{min-height:100vh;background:#111;display:flex;justify-content:center;align-
     <svg class="nav-svg" viewBox="0 0 24 24"><path id="carte-o" d="M3 7l5-2 8 2 5-2v13l-5 2-8-2-5 2V7z M8 5v13 M16 7v13" fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="1.5" stroke-linejoin="round"/><path id="carte-f" d="M3 7l5-2 8 2 5-2v13l-5 2-8-2-5 2V7z" fill="white" style="display:none;"/></svg>CARTE</div>
   <div class="nt" id="nt-budget" onclick="sw('budget')">
     <svg class="nav-svg" viewBox="0 0 24 24"><circle id="budget-o" cx="12" cy="12" r="9" fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="1.5"/><circle id="budget-f" cx="12" cy="12" r="9" fill="white" style="display:none;"/><path id="budget-so" d="M12 7v1m0 8v1M9.5 10.5a2.5 2.5 0 0 1 5 0c0 1.5-5 2-5 4a2.5 2.5 0 0 0 5 0" stroke="rgba(255,255,255,0.32)" stroke-width="1.3" stroke-linecap="round" fill="none"/><path id="budget-sf" d="M12 7v1m0 8v1M9.5 10.5a2.5 2.5 0 0 1 5 0c0 1.5-5 2-5 4a2.5 2.5 0 0 0 5 0" stroke="#000" stroke-width="1.3" stroke-linecap="round" fill="none" style="display:none;"/></svg>BUDGET</div>
+</div>
+
+<!-- Modal confirmation suppression (générique — au niveau #app pour être visible partout) -->
+<div id="confirm-modal" style="display:none;position:absolute;inset:0;background:rgba(0,0,0,.72);z-index:999;align-items:center;justify-content:center;backdrop-filter:blur(8px);">
+  <div style="margin:0 24px;background:rgba(255,255,255,.15);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.25);border-radius:24px;padding:28px 24px 20px;width:calc(100% - 48px);">
+    <div style="width:44px;height:44px;border-radius:50%;background:rgba(255,192,233,.12);border:1px solid rgba(255,192,233,.25);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><polyline points="3 6 5 6 21 6" stroke="#FFC0E9" stroke-width="2" stroke-linecap="round"/><path d="M19 6l-1 14H6L5 6M10 11v6M14 11v6M9 6V4h6v2" stroke="#FFC0E9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div style="font-family:'Aeonik',sans-serif;font-size:18px;font-weight:700;color:#fff;margin-bottom:8px;text-align:center;" id="confirm-modal-title">Supprimer ?</div>
+    <div style="font-family:'Aeonik',sans-serif;font-size:14px;color:rgba(255,255,255,.8);font-weight:600;margin-bottom:4px;text-align:center;" id="confirm-modal-name"></div>
+    <div style="font-family:'Aeonik',sans-serif;font-size:12px;color:rgba(255,255,255,.4);margin-bottom:24px;text-align:center;">Cette action est irréversible.</div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <div id="confirm-modal-btn" onclick="" style="text-align:center;font-family:'Aeonik',sans-serif;font-size:14px;font-weight:700;color:#7a2040;padding:14px;background:#FFC0E9;border-radius:14px;cursor:pointer;">Supprimer définitivement</div>
+      <div onclick="closeConfirmModal()" style="text-align:center;font-family:'Aeonik',sans-serif;font-size:14px;font-weight:700;color:#fff;padding:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:14px;cursor:pointer;">Annuler</div>
+    </div>
+  </div>
 </div>
 
 </div>

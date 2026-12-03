@@ -1706,7 +1706,7 @@ function renderEtdActivites(){
   sugEl.innerHTML = `
     <div style="font-family:'Aeonik',sans-serif;font-size:10px;font-weight:700;color:rgba(255,255,255,.25);text-transform:uppercase;letter-spacing:.6px;padding:10px 0 6px;">Suggestions</div>
     ${sugs.map((s,i)=>`
-    <div style="display:flex;align-items:flex-start;gap:9px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05);opacity:.6;">
+    <div style="display:flex;align-items:flex-start;gap:9px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05);">
       <div style="width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;">${s.emoji}</div>
       <div style="flex:1;min-width:0;">
         <div style="font-family:'Aeonik',sans-serif;font-size:13px;font-weight:600;color:#fff;">${s.nom}</div>
@@ -1792,7 +1792,7 @@ function renderEtdBudget(){
   sec.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.07);margin-bottom:10px;">
       <div>
-        <div style="font-family:'Aeonik',sans-serif;font-size:12px;color:rgba(255,255,255,.5);">Budget prévu</div>
+        <div style="font-family:'Aeonik',sans-serif;font-size:12px;color:#fff;">Budget prévu</div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;">
         <input id="etd-budget-input" type="number" value="${budget||''}" placeholder="${smartBudget}" style="width:72px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:5px 8px;font-family:'Aeonik',sans-serif;font-size:13px;font-weight:700;color:#fff;outline:none;text-align:right;" onchange="saveEtdBudget()">

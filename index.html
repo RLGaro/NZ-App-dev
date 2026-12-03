@@ -293,6 +293,11 @@ body{min-height:100vh;background:#111;display:flex;justify-content:center;align-
 </head>
 <body>
 <div id="app">
+<div id="pull-indicator" style="position:absolute;top:0;left:0;right:0;height:0;overflow:hidden;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;z-index:300;transition:height .15s ease-out;pointer-events:none;">
+  <svg id="pull-spin" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#BFFE67" stroke-width="2" stroke-linecap="round" style="opacity:0;transition:opacity .15s;">
+    <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+  </svg>
+</div>
 
 <!-- ═══ ACCUEIL ═══ -->
 <div class="scr on" id="s-van">
@@ -1685,6 +1690,75 @@ function fitToScreen(){
 }
 fitToScreen();
 window.addEventListener('resize',fitToScreen);
+
+// ── Pull to refresh ──
+(function(){
+  const app = document.getElementById('app');
+  const indicator = document.getElementById('pull-indicator');
+  const spin = document.getElementById('pull-spin');
+  let startY=0, pulling=false, triggered=false;
+
+  // Animation de rotation
+  let angle=0, rafId=null;
+  function rotateSpin(){
+    angle=(angle+6)%360;
+    spin.style.transform=`rotate(${angle}deg)`;
+    rafId=requestAnimationFrame(rotateSpin);
+  }
+
+  app.addEventListener('touchstart', e=>{
+    // Pas dans les panneaux scrollables
+    if(e.target.closest('#resa-panel')) return;
+    startY=e.touches[0].clientY;
+    pulling=true; triggered=false;
+  },{passive:true});
+
+  app.addEventListener('touchmove', e=>{
+    if(!pulling) return;
+    const dy=e.touches[0].clientY - startY;
+    if(dy<=0){ indicator.style.height='0'; spin.style.opacity='0'; return; }
+    const h=Math.min(dy*0.5, 56);
+    indicator.style.height=h+'px';
+    spin.style.opacity= dy>30 ? '1' : '0';
+    if(!rafId) rotateSpin();
+    if(dy>72) triggered=true;
+  },{passive:true});
+
+  async function doRefresh(){
+    // 1. SW update (synchro conf GitHub)
+    if('serviceWorker' in navigator){
+      navigator.serviceWorker.ready.then(reg=>reg.update()).catch(()=>{});
+    }
+    // 2. Firestore force-fetch (synchro BDD)
+    try{
+      const snap=await db.collection('trip').doc('data').get({source:'server'});
+      if(snap.exists){
+        const d=snap.data();
+        if(Array.isArray(d.etapes)&&d.etapes.length) etapes=d.etapes;
+        if(Array.isArray(d.depenses)) depenses=d.depenses;
+        if(Array.isArray(d.revenus)) revenus=d.revenus;
+        if(d.BUDGET_TOTAL>0) BUDGET_TOTAL=d.BUDGET_TOTAL;
+        updateBudget(); rebuildEtapeList(); updateHomeNotif();
+      }
+      const rsnap=await db.collection('trip').doc('resas').get({source:'server'});
+      if(rsnap.exists){
+        const saved=rsnap.data().states||[];
+        resas.forEach(r=>{const s=saved.find(x=>x.id===r.id);if(s)r.done=!!s.done;});
+        if(typeof renderResaList==='function') renderResaList();
+        updateHomeNotif();
+      }
+    }catch(e){}
+  }
+
+  app.addEventListener('touchend', async ()=>{
+    if(!pulling) return;
+    pulling=false;
+    cancelAnimationFrame(rafId); rafId=null;
+    if(triggered){ await doRefresh(); }
+    indicator.style.height='0';
+    spin.style.opacity='0';
+  },{passive:true});
+})();
 </script>
 </body>
 </html>

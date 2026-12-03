@@ -669,7 +669,7 @@ body{min-height:100vh;background:#111;display:flex;justify-content:center;align-
       <div id="etd-nom" style="font-family:'Aeonik',sans-serif;font-size:28px;font-weight:700;line-height:1.05;letter-spacing:-.3px;color:#fff;margin-bottom:8px;"></div>
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
         <div id="etd-meta" style="font-family:'Aeonik',sans-serif;font-size:12px;color:rgba(255,255,255,.5);"></div>
-        <div onclick="triggerEtdPhoto()" style="display:inline-flex;align-items:center;gap:4px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:5px 10px;font-family:'Aeonik',sans-serif;font-size:10px;font-weight:600;color:rgba(255,255,255,.65);cursor:pointer;">
+        <div onclick="triggerEtdPhoto()" style="display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.18);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.28);border-radius:12px;padding:5px 10px;font-family:'Aeonik',sans-serif;font-size:10px;font-weight:600;color:#fff;cursor:pointer;">
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="13" r="4" stroke="currentColor" stroke-width="1.6"/></svg>
           Photo
         </div>
@@ -683,7 +683,7 @@ body{min-height:100vh;background:#111;display:flex;justify-content:center;align-
 
       <!-- À faire -->
       <div style="font-family:'Aeonik',sans-serif;font-size:10px;font-weight:700;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;padding-left:2px;">À faire</div>
-      <div style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:4px 14px 14px;margin-bottom:20px;">
+      <div style="background:rgba(255,255,255,.08);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:4px 14px 14px;margin-bottom:20px;">
         <div id="etd-todos-list"></div>
         <!-- Input caché, révélé par le bouton -->
         <div id="etd-todo-form" style="display:none;padding:10px 0 2px;border-top:1px solid rgba(255,255,255,.07);">
@@ -700,7 +700,7 @@ body{min-height:100vh;background:#111;display:flex;justify-content:center;align-
 
       <!-- Activités & hotspots -->
       <div style="font-family:'Aeonik',sans-serif;font-size:10px;font-weight:700;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;padding-left:2px;">Activités & hotspots</div>
-      <div style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:4px 14px 14px;margin-bottom:20px;">
+      <div style="background:rgba(255,255,255,.08);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:4px 14px 14px;margin-bottom:20px;">
         <div id="etd-activites-list"></div>
         <div id="etd-acti-suggestions"></div>
         <div id="etd-acti-form" style="display:none;padding:10px 0 2px;border-top:1px solid rgba(255,255,255,.07);">
@@ -715,13 +715,13 @@ body{min-height:100vh;background:#111;display:flex;justify-content:center;align-
         </div>
       </div>
 
+      <!-- Réservations liées (en premier) -->
+      <div style="font-family:'Aeonik',sans-serif;font-size:10px;font-weight:700;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;padding-left:2px;">Réservations</div>
+      <div id="etd-resas-section" style="background:rgba(255,255,255,.08);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:4px 14px 10px;margin-bottom:20px;"></div>
+
       <!-- Budget de l'étape -->
       <div style="font-family:'Aeonik',sans-serif;font-size:10px;font-weight:700;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;padding-left:2px;">Budget</div>
-      <div id="etd-budget-section" style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:14px;margin-bottom:20px;"></div>
-
-      <!-- Réservations liées -->
-      <div style="font-family:'Aeonik',sans-serif;font-size:10px;font-weight:700;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;padding-left:2px;">Réservations</div>
-      <div id="etd-resas-section" style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:4px 14px 10px;margin-bottom:20px;"></div>
+      <div id="etd-budget-section" style="background:rgba(255,255,255,.08);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:14px;margin-bottom:20px;"></div>
 
     </div>
   </div>
@@ -1586,7 +1586,7 @@ function swEtapeDetail(idx){
 
   // Cards : Depuis | Durée | Météo
   const infosRow = document.getElementById('etd-infos-row');
-  const CARD = (label,val,sub) => `<div style="flex:1;background:rgba(0,0,0,.38);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:11px 10px;min-width:0;"><div style="font-family:'Aeonik',sans-serif;font-size:9px;font-weight:700;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${label}</div><div style="font-family:'Aeonik',sans-serif;font-size:16px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${val}</div>${sub?`<div style="font-family:'Aeonik',sans-serif;font-size:10px;color:rgba(255,255,255,.4);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${sub}</div>`:''}</div>`;
+  const CARD = (label,val,sub) => `<div style="flex:1;background:rgba(255,255,255,.18);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:11px 10px;min-width:0;"><div style="font-family:'Aeonik',sans-serif;font-size:9px;font-weight:700;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${label}</div><div style="font-family:'Aeonik',sans-serif;font-size:16px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${val}</div>${sub?`<div style="font-family:'Aeonik',sans-serif;font-size:10px;color:rgba(255,255,255,.4);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${sub}</div>`:''}</div>`;
 
   // Depuis — étape précédente
   let depuisCard = CARD('Départ','1ère étape','');
@@ -1753,9 +1753,9 @@ function renderEtdBudget(){
 
   // Prévisionnel par catégorie (NZD, 2 personnes)
   const prevLines = [
-    {cat:'🏕️ Camping / hébergement', montant: nuits*55, sub: nuits+' nuits × 55 NZD'},
-    {cat:'🍽️ Nourriture', montant: jours*80, sub: jours+' jours × 80 NZD (×2)'},
-    {cat:'⛽ Carburant', montant: Math.round(nuits*25), sub:'~25 NZD/jour estimé'},
+    {cat:'Camping / hébergement', montant: nuits*55, sub: nuits+' nuits × 55 NZD'},
+    {cat:'Nourriture', montant: jours*80, sub: jours+' jours × 80 NZD (×2)'},
+    {cat:'Carburant', montant: Math.round(nuits*25), sub:'~25 NZD/jour estimé'},
   ];
   const totalPrev = prevLines.reduce((s,l)=>s+l.montant,0);
 
@@ -1788,7 +1788,7 @@ function renderEtdBudget(){
     </div>`).join('')}
     <div style="display:flex;justify-content:space-between;padding:8px 0 2px;border-top:1px solid rgba(255,255,255,.1);margin-top:6px;">
       <div style="font-family:'Aeonik',sans-serif;font-size:13px;font-weight:700;color:#fff;">Total estimé</div>
-      <div style="font-family:'Aeonik',sans-serif;font-size:14px;font-weight:700;color:#8BBFFF;">${fmtNum(totalPrev)} NZD</div>
+      <div style="font-family:'Aeonik',sans-serif;font-size:14px;font-weight:700;color:#FFC0E9;">${fmtNum(totalPrev)} NZD</div>
     </div>
     ${linked.length>0||totalReal>0?`
     <!-- Réel -->

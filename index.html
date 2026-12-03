@@ -684,8 +684,8 @@ body{min-height:100vh;background:#111;display:flex;justify-content:center;align-
     <div style="padding:20px 14px 0;">
 
       <!-- À faire -->
-      <div style="font-family:'Aeonik',sans-serif;font-size:10px;font-weight:700;color:#BFFE67;text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;padding-left:2px;">À faire</div>
-      <div style="background:rgba(191,254,103,.06);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(191,254,103,.18);border-radius:18px;padding:4px 14px 14px;margin-bottom:20px;">
+      <div style="font-family:'Aeonik',sans-serif;font-size:10px;font-weight:700;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;padding-left:2px;">À faire</div>
+      <div style="background:rgba(255,255,255,.08);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:4px 14px 14px;margin-bottom:20px;">
         <div id="etd-todos-list"></div>
         <!-- Input caché, révélé par le bouton -->
         <div id="etd-todo-form" style="display:none;padding:10px 0 2px;border-top:1px solid rgba(255,255,255,.07);">
@@ -694,14 +694,14 @@ body{min-height:100vh;background:#111;display:flex;justify-content:center;align-
             <div onclick="addEtdTodo()" style="background:#BFFE67;border-radius:10px;padding:9px 14px;font-family:'Aeonik',sans-serif;font-size:12px;font-weight:700;color:#000;cursor:pointer;white-space:nowrap;">Ajouter</div>
           </div>
         </div>
-        <div onclick="toggleEtdTodoForm()" style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px;padding:9px;background:rgba(191,254,103,.06);border:1px dashed rgba(191,254,103,.35);border-radius:12px;cursor:pointer;font-family:'Aeonik',sans-serif;font-size:12px;font-weight:600;color:#BFFE67;">
+        <div onclick="toggleEtdTodoForm()" style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px;padding:9px;background:rgba(255,255,255,.06);border:1px dashed rgba(255,255,255,.18);border-radius:12px;cursor:pointer;font-family:'Aeonik',sans-serif;font-size:12px;font-weight:600;color:rgba(255,255,255,.45);">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
           Ajouter une tâche
         </div>
       </div>
 
       <!-- Activités & hotspots -->
-      <div style="font-family:'Aeonik',sans-serif;font-size:10px;font-weight:700;color:#FFC0E9;text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;padding-left:2px;">Activités & hotspots</div>
+      <div style="font-family:'Aeonik',sans-serif;font-size:10px;font-weight:700;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;padding-left:2px;">Activités & hotspots</div>
       <div style="background:rgba(255,192,233,.06);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,192,233,.2);border-radius:18px;padding:4px 14px 14px;margin-bottom:20px;">
         <div id="etd-activites-list"></div>
         <div id="etd-acti-suggestions"></div>
@@ -718,12 +718,12 @@ body{min-height:100vh;background:#111;display:flex;justify-content:center;align-
       </div>
 
       <!-- Réservations liées (en premier) -->
-      <div style="font-family:'Aeonik',sans-serif;font-size:10px;font-weight:700;color:#FFC0E9;text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;padding-left:2px;">Réservations</div>
+      <div style="font-family:'Aeonik',sans-serif;font-size:10px;font-weight:700;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;padding-left:2px;">Réservations</div>
       <div id="etd-resas-section" style="margin-bottom:20px;"></div>
 
       <!-- Budget de l'étape -->
-      <div style="font-family:'Aeonik',sans-serif;font-size:10px;font-weight:700;color:#BFFE67;text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;padding-left:2px;">Budget</div>
-      <div id="etd-budget-section" style="background:rgba(191,254,103,.06);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(191,254,103,.18);border-radius:18px;padding:14px;margin-bottom:20px;"></div>
+      <div style="font-family:'Aeonik',sans-serif;font-size:10px;font-weight:700;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;padding-left:2px;">Budget</div>
+      <div id="etd-budget-section" style="background:rgba(255,255,255,.08);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:14px;margin-bottom:20px;"></div>
 
     </div>
   </div>
@@ -1588,7 +1588,8 @@ function swEtapeDetail(idx){
 
   // Cards : Depuis | Durée | Météo
   const infosRow = document.getElementById('etd-infos-row');
-  const CARD = (label,val,sub) => `<div style="flex:1;background:rgba(191,254,103,.12);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(191,254,103,.28);border-radius:16px;padding:11px 10px;min-width:0;"><div style="font-family:'Aeonik',sans-serif;font-size:9px;font-weight:700;color:rgba(191,254,103,.65);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${label}</div><div style="font-family:'Aeonik',sans-serif;font-size:16px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${val}</div>${sub?`<div style="font-family:'Aeonik',sans-serif;font-size:10px;color:rgba(255,255,255,.5);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${sub}</div>`:''}</div>`;
+  const CARD  = (label,val,sub) => `<div style="flex:1;background:rgba(191,254,103,.12);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(191,254,103,.28);border-radius:16px;padding:11px 10px;min-width:0;"><div style="font-family:'Aeonik',sans-serif;font-size:9px;font-weight:700;color:rgba(191,254,103,.7);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${label}</div><div style="font-family:'Aeonik',sans-serif;font-size:16px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${val}</div>${sub?`<div style="font-family:'Aeonik',sans-serif;font-size:10px;color:rgba(255,255,255,.5);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${sub}</div>`:''}</div>`;
+  const CARDW = (label,val,sub) => `<div style="flex:1;background:rgba(255,255,255,.14);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:11px 10px;min-width:0;"><div style="font-family:'Aeonik',sans-serif;font-size:9px;font-weight:700;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${label}</div><div style="font-family:'Aeonik',sans-serif;font-size:16px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${val}</div>${sub?`<div style="font-family:'Aeonik',sans-serif;font-size:10px;color:rgba(255,255,255,.5);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${sub}</div>`:''}</div>`;
 
   // Depuis — étape précédente
   let depuisCard = CARD('Départ','1ère étape','');
@@ -1611,7 +1612,7 @@ function swEtapeDetail(idx){
   }
 
   // Météo — placeholder pendant le fetch
-  infosRow.innerHTML = depuisCard + dureeCard + CARD('Météo','…','');
+  infosRow.innerHTML = depuisCard + dureeCard + CARDW('Météo','…','');
 
   // Fetch météo Open-Meteo (gratuit, pas de clé)
   if(e.lat && e.lng){
@@ -1621,9 +1622,9 @@ function swEtapeDetail(idx){
         const code = d.current.weathercode;
         const label = WMO_LABEL[code]||'—';
         const emoji = WMO_EMOJI[code]||'🌡️';
-        infosRow.innerHTML = depuisCard + dureeCard + CARD('Météo', emoji+' '+temp+'°', label);
+        infosRow.innerHTML = depuisCard + dureeCard + CARDW('Météo', emoji+' '+temp+'°', label);
       }).catch(()=>{
-        infosRow.innerHTML = depuisCard + dureeCard + CARD('Météo','—','Hors ligne');
+        infosRow.innerHTML = depuisCard + dureeCard + CARDW('Météo','—','Hors ligne');
       });
   }
 

@@ -1202,7 +1202,6 @@ function rebuildEtapeList(){
     card.innerHTML=`
       <div class="et-photo" style="position:absolute;inset:0;background-color:${fallback};${e.photo?`background-image:url('${e.photo}');background-size:cover;background-position:center;`:''}"></div>
       <div class="et-dark"></div>${isCurrent?'<div class="et-green"></div>':''}
-      ${isCurrent?`<div style="position:absolute;top:12px;left:12px;background:#BFFE67;color:#000;font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:1px;border-radius:6px;padding:2px 7px;z-index:2;">En cours</div>`:''}
       ${catBadge}
       <div class="et-content">
         <div class="et-drag-col">
@@ -1210,6 +1209,7 @@ function rebuildEtapeList(){
           <div class="et-cb${etapeSelectMode?' et-cb-visible':''}" id="cb-${i}" onclick="toggleCb(${i},event)"></div>
         </div>
         <div class="et-text-col">
+          ${isCurrent?`<div style="display:inline-block;background:#BFFE67;color:#000;font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:1px;border-radius:6px;padding:2px 7px;margin-bottom:7px;">En cours</div>`:''}
           <div style="font-family:'Aeonik',sans-serif;font-size:11px;font-weight:700;color:rgba(255,255,255,.3);letter-spacing:.6px;margin-bottom:1px;">${String(i+1).padStart(2,'0')}</div>
           <div class="et-region">${e.region||''}</div>
           <div class="et-name">${e.nom}</div>

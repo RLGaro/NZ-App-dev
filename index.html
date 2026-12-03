@@ -717,7 +717,7 @@ body{min-height:100vh;background:#111;display:flex;justify-content:center;align-
 
       <!-- Réservations liées (en premier) -->
       <div style="font-family:'Aeonik',sans-serif;font-size:10px;font-weight:700;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;padding-left:2px;">Réservations</div>
-      <div id="etd-resas-section" style="background:rgba(255,255,255,.08);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:4px 14px 10px;margin-bottom:20px;"></div>
+      <div id="etd-resas-section" style="margin-bottom:20px;"></div>
 
       <!-- Budget de l'étape -->
       <div style="font-family:'Aeonik',sans-serif;font-size:10px;font-weight:700;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;padding-left:2px;">Budget</div>
@@ -1707,9 +1707,9 @@ function renderEtdActivites(){
       <div style="width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;">${s.emoji}</div>
       <div style="flex:1;min-width:0;">
         <div style="font-family:'Aeonik',sans-serif;font-size:13px;font-weight:600;color:#fff;">${s.nom}</div>
-        <div style="font-family:'Aeonik',sans-serif;font-size:11px;color:rgba(255,255,255,.4);margin-top:1px;">${s.desc}</div>
+        <div style="font-family:'Aeonik',sans-serif;font-size:11px;color:rgba(255,255,255,.65);margin-top:1px;">${s.desc}</div>
       </div>
-      <div onclick="addEtdSuggestion(${i})" style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:5px 9px;font-family:'Aeonik',sans-serif;font-size:11px;font-weight:700;color:rgba(255,255,255,.65);cursor:pointer;flex-shrink:0;margin-top:4px;">+ Ajouter</div>
+      <div onclick="addEtdSuggestion(${i})" style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:5px 9px;font-family:'Aeonik',sans-serif;font-size:11px;font-weight:700;color:#fff;cursor:pointer;flex-shrink:0;margin-top:4px;">+ Ajouter</div>
     </div>`).join('')}`;
 }
 
@@ -1790,7 +1790,6 @@ function renderEtdBudget(){
     <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.07);margin-bottom:10px;">
       <div>
         <div style="font-family:'Aeonik',sans-serif;font-size:12px;color:rgba(255,255,255,.5);">Budget prévu</div>
-        ${BUDGET_TOTAL>0?`<div style="font-family:'Aeonik',sans-serif;font-size:10px;color:rgba(255,255,255,.3);">Basé sur ${fmtNum(BUDGET_TOTAL)} NZD total voyage</div>`:''}
       </div>
       <div style="display:flex;align-items:center;gap:6px;">
         <input id="etd-budget-input" type="number" value="${budget||''}" placeholder="${smartBudget}" style="width:72px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:5px 8px;font-family:'Aeonik',sans-serif;font-size:13px;font-weight:700;color:#fff;outline:none;text-align:right;" onchange="saveEtdBudget()">
@@ -1801,10 +1800,10 @@ function renderEtdBudget(){
     ${prevLines.map(l=>`
     <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;">
       <div>
-        <div style="font-family:'Aeonik',sans-serif;font-size:12px;color:rgba(255,255,255,.6);">${l.cat}</div>
-        <div style="font-family:'Aeonik',sans-serif;font-size:10px;color:rgba(255,255,255,.3);">${l.sub}</div>
+        <div style="font-family:'Aeonik',sans-serif;font-size:12px;color:#fff;">${l.cat}</div>
+        <div style="font-family:'Aeonik',sans-serif;font-size:10px;color:rgba(255,255,255,.45);">${l.sub}</div>
       </div>
-      <div style="font-family:'Aeonik',sans-serif;font-size:13px;font-weight:700;color:rgba(255,255,255,.6);">${fmtNum(l.montant)} NZD</div>
+      <div style="font-family:'Aeonik',sans-serif;font-size:13px;font-weight:700;color:#fff;">${fmtNum(l.montant)} NZD</div>
     </div>`).join('')}
     <div style="display:flex;justify-content:space-between;padding:8px 0 2px;border-top:1px solid rgba(255,255,255,.1);margin-top:6px;">
       <div style="font-family:'Aeonik',sans-serif;font-size:13px;font-weight:700;color:#fff;">Total estimé</div>
@@ -1813,7 +1812,7 @@ function renderEtdBudget(){
     ${totalReal>0?`
     <div style="border-top:1px solid rgba(255,255,255,.07);margin-top:12px;padding-top:10px;">
       <div style="font-family:'Aeonik',sans-serif;font-size:9px;font-weight:700;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;">Dépenses enregistrées</div>
-      ${linked.map(d=>`<div style="display:flex;justify-content:space-between;padding:4px 0;font-family:'Aeonik',sans-serif;font-size:12px;"><span style="color:rgba(255,255,255,.5);">${d.titre}</span><span style="color:#FFC0E9;font-weight:700;">-${fmtNum(d.montant)} NZD</span></div>`).join('')}
+      ${linked.map(d=>`<div style="display:flex;justify-content:space-between;padding:4px 0;font-family:'Aeonik',sans-serif;font-size:12px;"><span style="color:#fff;">${d.titre}</span><span style="color:#FFC0E9;font-weight:700;">-${fmtNum(d.montant)} NZD</span></div>`).join('')}
       <div style="display:flex;justify-content:space-between;padding:8px 0 2px;border-top:1px solid rgba(255,255,255,.07);margin-top:4px;">
         <div style="font-family:'Aeonik',sans-serif;font-size:13px;font-weight:700;color:#fff;">Reste à prévoir</div>
         <div style="font-family:'Aeonik',sans-serif;font-size:14px;font-weight:700;color:${restant>=0?'#BFFE67':'#FFC0E9'};">${restant>=0?'+':''}${fmtNum(restant)} NZD</div>
@@ -1832,14 +1831,14 @@ function renderEtdResas(){
   const keyword = e.nom.toLowerCase().split(/[ —\-]/)[0];
   const linked = resas.filter(r=>r.nom&&r.nom.toLowerCase().includes(keyword));
   if(linked.length===0){
-    sec.innerHTML='<div style="font-family:\'Aeonik\',sans-serif;font-size:12px;color:rgba(255,255,255,.25);padding:10px 0 2px;">Aucune réservation liée</div>';
+    sec.innerHTML='<div style="background:rgba(255,255,255,.08);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:11px 15px;font-family:\'Aeonik\',sans-serif;font-size:12px;color:rgba(255,255,255,.3);">Aucune réservation liée</div>';
     return;
   }
-  sec.innerHTML = linked.map((r,i)=>`
-    <div style="display:flex;align-items:center;gap:10px;padding:9px 0;${i<linked.length-1?'border-bottom:1px solid rgba(255,255,255,.07);':''}">
-      <div style="width:8px;height:8px;border-radius:50%;background:${r.done?'#BFFE67':'#FFC0E9'};flex-shrink:0;box-shadow:0 0 6px ${r.done?'#BFFE6799':'#FFC0E999'};"></div>
-      <div style="flex:1;font-family:'Aeonik',sans-serif;font-size:13px;font-weight:500;color:#fff;">${r.nom}</div>
-      <div style="font-family:'Aeonik',sans-serif;font-size:10px;font-weight:700;color:${r.done?'#BFFE67':'#FFC0E9'};">${r.done?'✓ Confirmé':'En attente'}</div>
+  sec.innerHTML = linked.map(r=>`
+    <div style="background:${r.done?'rgba(191,254,103,.1)':'rgba(255,192,233,.13)'};border:1px solid ${r.done?'rgba(191,254,103,.35)':'rgba(255,192,233,.42)'};border-radius:16px;padding:11px 15px;display:flex;align-items:center;gap:10px;margin-bottom:8px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);">
+      <div style="width:7px;height:7px;border-radius:50%;background:${r.done?'#BFFE67':'#FFC0E9'};flex-shrink:0;"></div>
+      <div style="flex:1;font-family:'Aeonik',sans-serif;font-size:12px;font-weight:700;color:${r.done?'#BFFE67':'#FFC0E9'};text-transform:uppercase;letter-spacing:.6px;">${r.nom}</div>
+      <div style="font-family:'Aeonik',sans-serif;font-size:11px;color:rgba(255,255,255,.55);">${r.done?'✓ Confirmé':'En attente'}</div>
     </div>`).join('');
 }
 

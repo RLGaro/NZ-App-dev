@@ -591,7 +591,11 @@ body{min-height:100vh;background:#111;display:flex;justify-content:center;align-
     <div class="et-header">
       <div class="et-title">Étapes</div>
       <!-- Droite : mode normal -->
-      <div id="et-hdr-normal" style="display:flex;align-items:center;gap:14px;">
+      <div id="et-hdr-normal" style="display:flex;align-items:center;gap:10px;">
+        <div id="et-undo-btn" onclick="undoEtapeOrder()" style="display:none;align-items:center;gap:5px;font-family:'Aeonik',sans-serif;font-size:12px;font-weight:700;color:rgba(255,255,255,.7);padding:7px 11px;border:1px solid rgba(255,255,255,.18);border-radius:20px;cursor:pointer;">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none"><path d="M9 14l-4-4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 10h9a4 4 0 0 1 0 8h-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Annuler
+        </div>
         <div onclick="toggleFilters()" id="et-filter-btn" style="display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;opacity:.45;">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none"><path d="M4 6h16M7 12h10M10 18h4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" id="et-filter-lines"/></svg>
           <span style="font-family:'Aeonik',sans-serif;font-size:9px;font-weight:700;color:#fff;letter-spacing:.4px;text-transform:uppercase;">Filtres</span>
@@ -610,7 +614,6 @@ body{min-height:100vh;background:#111;display:flex;justify-content:center;align-
       <div class="et-filter-chip" id="fc-must" onclick="setEtapeFilter('must')"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" style="flex-shrink:0;"><path d="M12 2l2.9 6.3L22 9.3l-5 4.9 1.2 6.8L12 17.8l-6.2 3.2L7 14.2 2 9.3l7.1-1z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Incontournables</div>
       <div class="et-filter-chip" id="fc-pepite" onclick="setEtapeFilter('pepite')"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" style="flex-shrink:0;"><path d="M12 3l5 5-5 13L7 8l5-5z M7 8h10" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Pépites</div>
       <div class="et-filter-chip" id="fc-work" onclick="setEtapeFilter('work')"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" style="flex-shrink:0;"><path d="M2 8h20v13H2z M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Work</div>
-      <div class="et-filter-chip" id="fc-au" onclick="setEtapeFilter('au')"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" style="flex-shrink:0;"><path d="M12 2C8.7 2 6 4.7 6 8c0 4.5 6 12 6 12s6-7.5 6-12c0-3.3-2.7-6-6-6z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Australie</div>
     </div>
     <div id="et-list"></div>
     <div style="height:30px;"></div>
@@ -638,7 +641,6 @@ body{min-height:100vh;background:#111;display:flex;justify-content:center;align-
     <div class="cfc" id="cfc-must" onclick="setCarteFilter('must')"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" style="flex-shrink:0;"><path d="M12 2l2.9 6.3L22 9.3l-5 4.9 1.2 6.8L12 17.8l-6.2 3.2L7 14.2 2 9.3l7.1-1z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Incontournables</div>
     <div class="cfc" id="cfc-pepite" onclick="setCarteFilter('pepite')"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" style="flex-shrink:0;"><path d="M12 3l5 5-5 13L7 8l5-5z M7 8h10" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Pépites</div>
     <div class="cfc" id="cfc-work" onclick="setCarteFilter('work')"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" style="flex-shrink:0;"><path d="M2 8h20v13H2z M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Work</div>
-    <div class="cfc" id="cfc-au" onclick="setCarteFilter('au')"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" style="flex-shrink:0;"><path d="M12 2C8.7 2 6 4.7 6 8c0 4.5 6 12 6 12s6-7.5 6-12c0-3.3-2.7-6-6-6z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Australie</div>
   </div>
   <!-- Zoom +/− -->
   <div class="carte-zoom">
@@ -728,11 +730,13 @@ function initFirebase(){
       if(Array.isArray(d.depenses)) depenses = d.depenses;
       if(Array.isArray(d.revenus)) revenus = d.revenus;
       if(d.BUDGET_TOTAL > 0) BUDGET_TOTAL = d.BUDGET_TOTAL;
-      // Migration photos (injecte les nouvelles photos sans écraser le reste)
+      // Migration photos
       const map={};
       DEFAULT_ETAPES.forEach(e => { map[e.nom]=e.photo; });
       let changed=false;
       etapes.forEach(e => { if(map[e.nom]&&e.photo!==map[e.nom]){ e.photo=map[e.nom]; changed=true; }});
+      // Migration type 'au' → 'must'
+      etapes.forEach(e => { if(e.type==='au'){ e.type='must'; changed=true; }});
       if(changed) saveData();
     } else {
       // Premier lancement — migre depuis localStorage si dispo
@@ -1094,10 +1098,10 @@ const DEFAULT_ETAPES = [
   { nom:'Cape Reinga — Bout du monde', region:'Île du Nord', du:'2027-10-21', au:'2027-10-22', lat:-34.42, lng:172.68, type:'must', photo:P+'1654118153196-ebc55882596f?w=700&q=80&auto=format&fit=crop' },
   { nom:'Auckland — Vente van', region:'Île du Nord', du:'2027-10-23', au:'2027-10-30', lat:-36.87, lng:174.80, type:'work', photo:P+'1595125989588-36d745a2a828?w=700&q=80&auto=format&fit=crop' },
   // ④ Australie — Nov 2027
-  { nom:'Brisbane — RWC demi-finale', region:'Australie', du:'2027-11-01', au:'2027-11-06', lat:-27.47, lng:153.03, type:'au', photo:P+'1566734904496-9309bb1798ae?w=700&q=80&auto=format&fit=crop' },
-  { nom:'Gold Coast + Springbrook NP', region:'Australie', du:'2027-11-06', au:'2027-11-08', lat:-28.00, lng:153.43, type:'au', photo:P+'1633304619799-1ddfe87b79ad?w=700&q=80&auto=format&fit=crop' },
-  { nom:'Byron Bay', region:'Australie', du:'2027-11-08', au:'2027-11-10', lat:-28.65, lng:153.61, type:'au', photo:P+'1526400473556-aac12354f3db?w=700&q=80&auto=format&fit=crop' },
-  { nom:'Sydney — RWC Finale 🏆', region:'Australie', du:'2027-11-10', au:'2027-11-14', lat:-33.87, lng:151.21, type:'au', photo:P+'1506973035872-a4ec16b8e8d9?w=700&q=80&auto=format&fit=crop' },
+  { nom:'Brisbane — RWC demi-finale', region:'Australie', du:'2027-11-01', au:'2027-11-06', lat:-27.47, lng:153.03, type:'must', photo:P+'1566734904496-9309bb1798ae?w=700&q=80&auto=format&fit=crop' },
+  { nom:'Gold Coast + Springbrook NP', region:'Australie', du:'2027-11-06', au:'2027-11-08', lat:-28.00, lng:153.43, type:'must', photo:P+'1633304619799-1ddfe87b79ad?w=700&q=80&auto=format&fit=crop' },
+  { nom:'Byron Bay', region:'Australie', du:'2027-11-08', au:'2027-11-10', lat:-28.65, lng:153.61, type:'must', photo:P+'1526400473556-aac12354f3db?w=700&q=80&auto=format&fit=crop' },
+  { nom:'Sydney — RWC Finale 🏆', region:'Australie', du:'2027-11-10', au:'2027-11-14', lat:-33.87, lng:151.21, type:'must', photo:P+'1506973035872-a4ec16b8e8d9?w=700&q=80&auto=format&fit=crop' },
 ];
 let etapes = DEFAULT_ETAPES.map(e=>({...e})); // copie mutable
 let etapeSelectMode = false;
@@ -1177,29 +1181,20 @@ function rebuildEtapeList(){
   el.innerHTML='';
   const currentIdx=getEtapeEnCoursIdx();
 
-  const TYPE_EMOJI={'must':'⭐','pepite':'💎','work':'💼','au':'🦘'};
+  const TYPE_PILL={
+    must:{bg:'rgba(191,254,103,.15)',bd:'rgba(191,254,103,.28)',tx:'#BFFE67',lb:'Incontournable',path:'M12 2l2.9 6.3L22 9.3l-5 4.9 1.2 6.8L12 17.8l-6.2 3.2L7 14.2 2 9.3l7.1-1z'},
+    pepite:{bg:'rgba(255,192,233,.15)',bd:'rgba(255,192,233,.28)',tx:'#FFC0E9',lb:'Pépite',path:'M12 3l5 5-5 13L7 8l5-5z M7 8h10'},
+    work:{bg:'rgba(139,191,255,.15)',bd:'rgba(139,191,255,.28)',tx:'#8BBFFF',lb:'Work',path:'M2 8h20v13H2z M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'}
+  };
 
   etapes.forEach((e,i)=>{
-    if(etapeFilter && e.type !== etapeFilter) return; // filtre actif
+    if(etapeFilter && e.type !== etapeFilter) return;
     const isCurrent=(i===currentIdx);
     const card=document.createElement('div');
     card.className='et-card';
-    card.draggable=!etapeSelectMode && !etapeFilter; // pas de drag en mode filtre
+    card.draggable=!etapeSelectMode && !etapeFilter;
     card.dataset.idx=i;
     const fallback=ET_FALLBACKS[i%ET_FALLBACKS.length];
-    const TYPE_SVG={
-      must:`<svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M12 2l2.9 6.3L22 9.3l-5 4.9 1.2 6.8L12 17.8l-6.2 3.2L7 14.2 2 9.3l7.1-1z" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
-      pepite:`<svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M12 3l5 5-5 13L7 8l5-5z M7 8h10" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
-      work:`<svg viewBox="0 0 24 24" width="20" height="20" fill="none"><rect x="2" y="8" width="20" height="13" rx="2" stroke="#fff" stroke-width="1.5"/><path d="M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke="#fff" stroke-width="1.5"/></svg>`,
-      au:`<svg viewBox="0 0 24 24" width="20" height="20" fill="none"><circle cx="12" cy="12" r="9" stroke="#fff" stroke-width="1.5"/><path d="M8 12l2.5 3L16 9" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`
-    };
-    const typeEmoji = TYPE_EMOJI[e.type]||'';
-    const TYPE_PILL={
-      must:{bg:'rgba(191,254,103,.15)',bd:'rgba(191,254,103,.28)',tx:'#BFFE67',lb:'Incontournable',path:'M12 2l2.9 6.3L22 9.3l-5 4.9 1.2 6.8L12 17.8l-6.2 3.2L7 14.2 2 9.3l7.1-1z'},
-      pepite:{bg:'rgba(255,192,233,.15)',bd:'rgba(255,192,233,.28)',tx:'#FFC0E9',lb:'Pépite',path:'M12 3l5 5-5 13L7 8l5-5z M7 8h10'},
-      work:{bg:'rgba(139,191,255,.15)',bd:'rgba(139,191,255,.28)',tx:'#8BBFFF',lb:'Work',path:'M2 8h20v13H2z M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'},
-      au:{bg:'rgba(255,180,80,.15)',bd:'rgba(255,180,80,.28)',tx:'#FFB450',lb:'Australie',path:'M12 2C8.7 2 6 4.7 6 8c0 4.5 6 12 6 12s6-7.5 6-12c0-3.3-2.7-6-6-6z'}
-    };
     const pp = e.type ? TYPE_PILL[e.type] : null;
     const catBadge = pp ? `<div style="position:absolute;top:12px;right:12px;display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:12px;background:${pp.bg};border:1px solid ${pp.bd};backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);">
       <svg viewBox="0 0 24 24" width="10" height="10" fill="none" style="flex-shrink:0;"><path d="${pp.path}" stroke="${pp.tx}" stroke-width="1.6" stroke-linejoin="round"/></svg>
@@ -1216,6 +1211,7 @@ function rebuildEtapeList(){
         </div>
         <div class="et-text-col">
           ${isCurrent?`<div class="et-current-badge">En cours</div>`:''}
+          <div style="font-family:'Aeonik',sans-serif;font-size:11px;font-weight:700;color:rgba(255,255,255,.3);letter-spacing:.6px;margin-bottom:1px;">${String(i+1).padStart(2,'0')}</div>
           <div class="et-region">${e.region||''}</div>
           <div class="et-name">${e.nom}</div>
           <div class="et-dates">${etapeDatesStr(e)}</div>
@@ -1253,6 +1249,7 @@ function rebuildEtapeList(){
         card.classList.remove('drag-over');
         const from=parseInt(ev.dataTransfer.getData('text/plain'));
         if(from===i)return;
+        saveUndoSnapshot();
         const moved=etapes.splice(from,1)[0];
         etapes.splice(i,0,moved);
         rebuildEtapeList();
@@ -1424,12 +1421,17 @@ function rebuildMapMarkers(){
   if(visEtapes.length>1){
     nzRoute=L.polyline(visEtapes.map(e=>[e.lat,e.lng]),{color:'rgba(191,254,103,.55)',weight:2,dashArray:'5 8'}).addTo(nzMap);
   }
+  const TYPE_DOT_COLOR={must:'#BFFE67',pepite:'#FFC0E9',work:'#8BBFFF'};
   etapes.forEach((e,i)=>{
     const isA=(i===carteIdx);
     const hidden=carteFilter && e.type!==carteFilter;
+    const col=e.type&&TYPE_DOT_COLOR[e.type]?TYPE_DOT_COLOR[e.type]:'rgba(255,255,255,.75)';
+    const sz=isA?22:16;
+    const fs=isA?9:7;
+    const num=String(i+1).padStart(2,'0');
     const dot=L.divIcon({
-      html:`<div style="width:${isA?16:9}px;height:${isA?16:9}px;border-radius:50%;background:${isA?'#BFFE67':'#FFC0E9'};border:2px solid rgba(255,255,255,${isA?1:.7});box-shadow:0 2px 8px rgba(0,0,0,.55);opacity:${hidden?0.1:1};transition:opacity .3s;"></div>`,
-      iconSize:[20,20],iconAnchor:[10,10],className:''
+      html:`<div style="width:${sz}px;height:${sz}px;border-radius:50%;background:${isA?col:'rgba(0,0,0,.55)'};border:2px solid ${col};box-shadow:0 2px 8px rgba(0,0,0,.6);opacity:${hidden?.08:1};transition:opacity .3s;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;font-size:${fs}px;font-weight:700;color:${isA?'#000':'#fff'};line-height:1;">${num}</div>`,
+      iconSize:[sz+4,sz+4],iconAnchor:[(sz+4)/2,(sz+4)/2],className:''
     });
     const m=L.marker([e.lat,e.lng],{icon:dot}).addTo(nzMap).on('click',()=>{
       if(hidden)return;
@@ -1527,6 +1529,31 @@ function sw(tab){
   });
   // Init carte au premier clic (lazy)
   if(tab==='carte'){ setTimeout(()=>{ initMap(); if(nzMap) nzMap.invalidateSize(); },80); }
+}
+
+// ── Undo drag ──
+let _undoSnapshot=null, _undoTimer=null;
+function saveUndoSnapshot(){
+  _undoSnapshot=JSON.parse(JSON.stringify(etapes));
+  const btn=document.getElementById('et-undo-btn');
+  if(btn) btn.style.display='flex';
+  clearTimeout(_undoTimer);
+  _undoTimer=setTimeout(()=>{
+    _undoSnapshot=null;
+    const b=document.getElementById('et-undo-btn');
+    if(b) b.style.display='none';
+  },3600000); // 1h
+}
+function undoEtapeOrder(){
+  if(!_undoSnapshot)return;
+  etapes=_undoSnapshot;
+  _undoSnapshot=null;
+  clearTimeout(_undoTimer);
+  const btn=document.getElementById('et-undo-btn');
+  if(btn) btn.style.display='none';
+  saveData();
+  rebuildEtapeList();
+  updateHomeNotif();
 }
 
 initFirebase(); // charge les données depuis Firestore + écoute les mises à jour en temps réel

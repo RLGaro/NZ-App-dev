@@ -642,6 +642,71 @@ body{min-height:100vh;background:#111;display:flex;justify-content:center;align-
 </div>
 
 <!-- ═══ ÉDITER UNE ÉTAPE ═══ -->
+<!-- ═══ ÉTAPE DÉTAIL ═══ -->
+<div class="scr" id="s-etape-detail" style="overflow:hidden;">
+  <!-- Fond photo -->
+  <div id="etd-bg" style="position:absolute;inset:0;background:#111;background-size:cover;background-position:center;transition:background-image .3s;"></div>
+  <div style="position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.35) 0%,rgba(0,0,0,.55) 28%,rgba(0,0,0,.88) 55%,rgba(0,0,0,.98) 100%);pointer-events:none;z-index:1;"></div>
+  <!-- Contenu scrollable -->
+  <div id="etd-scroll" style="position:absolute;inset:0;overflow-y:auto;z-index:2;padding-bottom:90px;">
+    <!-- Top bar -->
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 16px 0;">
+      <div onclick="sw('etapes')" style="width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 18l-6-6 6-6" stroke="rgba(255,255,255,.85)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div style="display:flex;gap:7px;">
+        <div onclick="deleteEtapeDetail()" style="background:rgba(255,60,60,.12);border:1px solid rgba(255,80,80,.3);border-radius:16px;padding:6px 11px;font-family:'Aeonik',sans-serif;font-size:11px;font-weight:700;color:rgba(255,100,100,.9);display:flex;align-items:center;gap:4px;cursor:pointer;">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none"><polyline points="3 6 5 6 21 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M19 6l-1 14H6L5 6M10 11v6M14 11v6M9 6V4h6v2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Supprimer
+        </div>
+        <div onclick="swEtapeEdit(detailEtapeIdx)" style="background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:6px 11px;font-family:'Aeonik',sans-serif;font-size:11px;font-weight:700;color:rgba(255,255,255,.75);display:flex;align-items:center;gap:4px;cursor:pointer;">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Modifier
+        </div>
+      </div>
+    </div>
+    <!-- Hero info -->
+    <div style="padding:90px 16px 0;">
+      <div id="etd-type-badge" style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:10px;margin-bottom:10px;"></div>
+      <div id="etd-nom" style="font-family:'Aeonik',sans-serif;font-size:28px;font-weight:700;line-height:1.05;letter-spacing:-.3px;color:#fff;margin-bottom:8px;"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div id="etd-meta" style="font-family:'Aeonik',sans-serif;font-size:12px;color:rgba(255,255,255,.5);"></div>
+        <div onclick="triggerEtdPhoto()" style="display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:4px 9px;font-family:'Aeonik',sans-serif;font-size:10px;font-weight:600;color:rgba(255,255,255,.55);cursor:pointer;">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="13" r="4" stroke="currentColor" stroke-width="1.6"/></svg>
+          Photo
+        </div>
+        <input type="file" id="etd-photo-input" accept="image/*" style="display:none;" onchange="handleEtdPhoto(this)">
+      </div>
+    </div>
+    <!-- Body -->
+    <div style="padding:20px 14px 0;">
+      <!-- Infos pratiques -->
+      <div style="font-family:'Aeonik',sans-serif;font-size:10px;font-weight:700;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;padding-left:2px;">Infos pratiques</div>
+      <div id="etd-infos-row" style="display:flex;gap:7px;margin-bottom:20px;"></div>
+
+      <!-- À faire -->
+      <div style="font-family:'Aeonik',sans-serif;font-size:10px;font-weight:700;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;padding-left:2px;">À faire</div>
+      <div style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:4px 14px 10px;margin-bottom:20px;">
+        <div id="etd-todos-list"></div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 0 2px;">
+          <input id="etd-todo-input" type="text" placeholder="Ajouter une tâche…" style="flex:1;background:transparent;border:none;outline:none;font-family:'Aeonik',sans-serif;font-size:13px;color:#fff;" onkeydown="if(event.key==='Enter')addEtdTodo()">
+          <div onclick="addEtdTodo()" style="width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:rgba(255,255,255,.5);flex-shrink:0;">+</div>
+        </div>
+      </div>
+
+      <!-- Activités & hotspots -->
+      <div style="font-family:'Aeonik',sans-serif;font-size:10px;font-weight:700;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;padding-left:2px;">Activités & hotspots</div>
+      <div style="background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:4px 14px 10px;margin-bottom:20px;">
+        <div id="etd-activites-list"></div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 0 2px;">
+          <input id="etd-acti-input" type="text" placeholder="Ajouter une activité…" style="flex:1;background:transparent;border:none;outline:none;font-family:'Aeonik',sans-serif;font-size:13px;color:#fff;" onkeydown="if(event.key==='Enter')addEtdActivite()">
+          <div onclick="addEtdActivite()" style="width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:rgba(255,255,255,.5);flex-shrink:0;">+</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="scr" id="s-etape-edit">
   <div style="position:absolute;inset:0;background:#000;"></div>
   <div class="sub-wrap">
@@ -1072,7 +1137,7 @@ function deleteRev(){
 }
 
 const TABS=['van','etapes','carte','budget'];
-const ALL=['van','etapes','carte','budget','depenses','ajouter','revenu','params','etape-edit'];
+const ALL=['van','etapes','carte','budget','depenses','ajouter','revenu','params','etape-edit','etape-detail'];
 
 /* ══════════════════════════════════════════════
    DONNÉES ÉTAPES
@@ -1265,7 +1330,7 @@ function rebuildEtapeList(){
     card.addEventListener('click', ev=>{
       if(_pressTimer)return; // long press en cours — ignorer
       if(etapeSelectMode){ toggleCb(i,ev); return; }
-      swEtapeEdit(i);
+      swEtapeDetail(i);
     });
     // Drag & drop (désactivé en select mode ou filtre actif)
     if(!etapeSelectMode && !etapeFilter){
@@ -1417,6 +1482,196 @@ function deleteEtape(){
   showConfirmModal('Supprimer l\'étape ?',nom,()=>{
     etapes.splice(editEtapeIdx,1);
     editEtapeIdx=-1;
+    saveData();
+    rebuildEtapeList();
+    sw('etapes');
+  });
+}
+
+/* ══════════════════════════════════════════════
+   ÉTAPE DÉTAIL
+══════════════════════════════════════════════ */
+let detailEtapeIdx = -1;
+
+const TYPE_LABEL = { must:'Incontournable', pepite:'Pépite', work:'Work' };
+const TYPE_COLOR = { must:'#BFFE67', pepite:'#FFC0E9', work:'#8BBFFF' };
+const TYPE_ICON  = {
+  must:'<path d="M12 2l2.9 6.3L22 9.3l-5 4.9 1.2 6.8L12 17.8l-6.2 3.2L7 14.2 2 9.3l7.1-1z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
+  pepite:'<path d="M12 3l5 5-5 13L7 8l5-5z M7 8h10" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
+  work:'<path d="M2 8h20v13H2z M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>'
+};
+
+function swEtapeDetail(idx){
+  detailEtapeIdx = idx;
+  const e = etapes[idx];
+  if(!e) return;
+
+  // Fond photo
+  const bg = document.getElementById('etd-bg');
+  if(bg) bg.style.backgroundImage = e.photo ? `url('${e.photo}')` : 'none';
+
+  // Type badge
+  const badge = document.getElementById('etd-type-badge');
+  const col = TYPE_COLOR[e.type] || 'rgba(255,255,255,.5)';
+  const icon = TYPE_ICON[e.type] || '';
+  const label = TYPE_LABEL[e.type] || (e.type||'');
+  if(badge) badge.innerHTML = `<svg viewBox="0 0 24 24" width="9" height="9" fill="none" style="color:${col}">${icon}</svg><span style="font-family:'Aeonik',sans-serif;font-size:9px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:${col}">${label}</span>`;
+  if(badge) badge.style.cssText += `;background:${col}1a;border:1px solid ${col}44;`;
+
+  // Nom
+  const nomEl = document.getElementById('etd-nom');
+  if(nomEl) nomEl.textContent = e.nom;
+
+  // Meta (dates + région)
+  const metaEl = document.getElementById('etd-meta');
+  if(metaEl){
+    const parts = [];
+    if(e.du && e.au) parts.push(etapeDatesStr(e));
+    if(e.region) parts.push(e.region);
+    metaEl.innerHTML = parts.join('<span style="display:inline-block;width:3px;height:3px;border-radius:50%;background:rgba(255,255,255,.35);margin:0 6px 1px;"></span>');
+  }
+
+  // Infos pratiques
+  const infosRow = document.getElementById('etd-infos-row');
+  if(infosRow){
+    const cards = [];
+    if(e.du && e.au){
+      const d1=new Date(e.du), d2=new Date(e.au);
+      const nuits = Math.round((d2-d1)/(1000*3600*24));
+      cards.push({label:'Durée', val:(nuits+1)+' jours', sub:nuits+' nuits'});
+    }
+    if(e.du) cards.push({label:'Arrivée', val:fmtDate(e.du), sub:''});
+    if(e.au) cards.push({label:'Départ', val:fmtDate(e.au), sub:''});
+    infosRow.innerHTML = cards.map(c=>`
+      <div style="flex:1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:10px;">
+        <div style="font-family:'Aeonik',sans-serif;font-size:9px;font-weight:700;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;">${c.label}</div>
+        <div style="font-family:'Aeonik',sans-serif;font-size:14px;font-weight:700;color:#fff;">${c.val}</div>
+        ${c.sub?`<div style="font-family:'Aeonik',sans-serif;font-size:10px;color:rgba(255,255,255,.35);margin-top:1px;">${c.sub}</div>`:''}
+      </div>`).join('');
+  }
+
+  // Scroll to top
+  const scroll = document.getElementById('etd-scroll');
+  if(scroll) scroll.scrollTop = 0;
+
+  renderEtdTodos();
+  renderEtdActivites();
+  sw('etape-detail');
+}
+
+function renderEtdTodos(){
+  const e = etapes[detailEtapeIdx];
+  if(!e) return;
+  if(!e.todos) e.todos = [];
+  const list = document.getElementById('etd-todos-list');
+  if(!list) return;
+  if(e.todos.length === 0){
+    list.innerHTML = '<div style="font-family:\'Aeonik\',sans-serif;font-size:12px;color:rgba(255,255,255,.25);padding:10px 0 4px;">Aucune tâche pour l\'instant</div>';
+    return;
+  }
+  list.innerHTML = e.todos.map((t,i)=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07);">
+      <div onclick="toggleEtdTodo(${i})" style="width:18px;height:18px;border-radius:5px;border:1.5px solid ${t.done?'#BFFE67':'rgba(255,255,255,.25)'};background:${t.done?'#BFFE67':'transparent'};display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">
+        ${t.done?'<svg width="10" height="10" viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}
+      </div>
+      <div style="flex:1;font-family:'Aeonik',sans-serif;font-size:13px;font-weight:500;color:${t.done?'rgba(255,255,255,.3)':'#fff'};${t.done?'text-decoration:line-through;':''}">${t.text}</div>
+      <div onclick="deleteEtdTodo(${i})" style="width:22px;height:22px;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:.4;flex-shrink:0;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+    </div>`).join('');
+}
+
+function addEtdTodo(){
+  const inp = document.getElementById('etd-todo-input');
+  const text = (inp?.value||'').trim();
+  if(!text || detailEtapeIdx<0) return;
+  if(!etapes[detailEtapeIdx].todos) etapes[detailEtapeIdx].todos = [];
+  etapes[detailEtapeIdx].todos.push({id:Date.now(), text, done:false});
+  inp.value = '';
+  saveData();
+  renderEtdTodos();
+}
+
+function toggleEtdTodo(i){
+  const todos = etapes[detailEtapeIdx]?.todos;
+  if(!todos || !todos[i]) return;
+  todos[i].done = !todos[i].done;
+  saveData();
+  renderEtdTodos();
+}
+
+function deleteEtdTodo(i){
+  const todos = etapes[detailEtapeIdx]?.todos;
+  if(!todos) return;
+  todos.splice(i,1);
+  saveData();
+  renderEtdTodos();
+}
+
+function renderEtdActivites(){
+  const e = etapes[detailEtapeIdx];
+  if(!e) return;
+  if(!e.activites) e.activites = [];
+  const list = document.getElementById('etd-activites-list');
+  if(!list) return;
+  if(e.activites.length === 0){
+    list.innerHTML = '<div style="font-family:\'Aeonik\',sans-serif;font-size:12px;color:rgba(255,255,255,.25);padding:10px 0 4px;">Aucune activité pour l\'instant</div>';
+    return;
+  }
+  list.innerHTML = e.activites.map((a,i)=>`
+    <div style="display:flex;align-items:flex-start;gap:9px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07);">
+      <div style="width:32px;height:32px;border-radius:9px;background:rgba(255,192,233,.1);border:1px solid rgba(255,192,233,.18);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;">${a.emoji||'📍'}</div>
+      <div style="flex:1;">
+        <div style="font-family:'Aeonik',sans-serif;font-size:13px;font-weight:600;color:#fff;">${a.nom}</div>
+        ${a.desc?`<div style="font-family:'Aeonik',sans-serif;font-size:11px;color:rgba(255,255,255,.4);margin-top:1px;">${a.desc}</div>`:''}
+      </div>
+      <div onclick="deleteEtdActivite(${i})" style="width:22px;height:22px;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:.4;flex-shrink:0;margin-top:5px;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+    </div>`).join('');
+}
+
+function addEtdActivite(){
+  const inp = document.getElementById('etd-acti-input');
+  const text = (inp?.value||'').trim();
+  if(!text || detailEtapeIdx<0) return;
+  if(!etapes[detailEtapeIdx].activites) etapes[detailEtapeIdx].activites = [];
+  etapes[detailEtapeIdx].activites.push({nom:text, emoji:'📍', desc:''});
+  inp.value = '';
+  saveData();
+  renderEtdActivites();
+}
+
+function deleteEtdActivite(i){
+  const acts = etapes[detailEtapeIdx]?.activites;
+  if(!acts) return;
+  acts.splice(i,1);
+  saveData();
+  renderEtdActivites();
+}
+
+function triggerEtdPhoto(){
+  document.getElementById('etd-photo-input')?.click();
+}
+
+function handleEtdPhoto(input){
+  const file = input.files[0];
+  if(!file || detailEtapeIdx<0) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    etapes[detailEtapeIdx].photo = e.target.result;
+    document.getElementById('etd-bg').style.backgroundImage = `url('${e.target.result}')`;
+    saveData();
+  };
+  reader.readAsDataURL(file);
+}
+
+function deleteEtapeDetail(){
+  if(detailEtapeIdx<0) return;
+  const nom = etapes[detailEtapeIdx]?.nom||'cette étape';
+  showConfirmModal('Supprimer l\'étape ?', nom, ()=>{
+    etapes.splice(detailEtapeIdx,1);
+    detailEtapeIdx=-1;
     saveData();
     rebuildEtapeList();
     sw('etapes');

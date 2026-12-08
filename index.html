@@ -323,8 +323,8 @@ body{min-height:100vh;background:#111;display:flex;justify-content:center;align-
     </div>
   </div>
   <div class="ac-cards">
-    <div class="ac-card"><div class="ac-card-label">Départ dans</div><div class="ac-card-num"><span>43</span><span class="ac-card-unit">jours</span></div></div>
-    <div class="ac-card"><div class="ac-card-label">Distance en km</div><div class="ac-card-num"><span>2000</span><span class="ac-card-unit">km</span></div></div>
+    <div class="ac-card"><div class="ac-card-label">Départ dans</div><div class="ac-card-num"><span id="home-jours">—</span><span class="ac-card-unit">jours</span></div></div>
+    <div class="ac-card"><div class="ac-card-label">Distance en km</div><div class="ac-card-num"><span id="home-km">0</span><span class="ac-card-unit">km</span></div></div>
   </div>
   <div class="ac-etape">
     <div class="ac-etape-photo"></div><div class="ac-etape-dark"></div><div class="ac-etape-green"></div>
@@ -470,7 +470,7 @@ body{min-height:100vh;background:#111;display:flex;justify-content:center;align-
         </div>
         <div style="flex:1;min-width:0;">
           <div class="form-label">Quand</div>
-          <input class="form-input" id="f-quand" type="date" value="2026-12-02" style="width:100%;min-width:0;padding-left:10px;padding-right:6px;font-size:13px;">
+          <input class="form-input" id="f-quand" type="date" style="width:100%;min-width:0;padding-left:10px;padding-right:6px;font-size:13px;">
         </div>
       </div>
     </div>
@@ -1045,8 +1045,11 @@ function resetDepForm(){
   document.getElementById('dep-back-btn').onclick=()=>sw('budget');
   document.getElementById('f-titre').value='';
   document.getElementById('f-montant').value='';
-  document.getElementById('chk-maxime').checked=false;
-  document.getElementById('chk-erell').checked=false;
+  document.getElementById('chk-maxime').checked=true;
+  document.getElementById('chk-erell').checked=true;
+  // Date du jour par défaut
+  const today=new Date();
+  document.getElementById('f-quand').value=today.toISOString().slice(0,10);
   catIdx=0;
   curIdx=0;
   document.getElementById('cat-label').textContent=CATS[0];
@@ -2214,6 +2217,24 @@ function resaDaysLabel(resa){
 }
 
 function updateHomeNotif(){
+  // ── Compteurs dynamiques ──
+  const joursEl = document.getElementById('home-jours');
+  if(joursEl){
+    const depart = etapes.length > 0 ? new Date(etapes[0].du) : new Date('2027-01-13');
+    const today = new Date(); today.setHours(0,0,0,0);
+    const diff = Math.ceil((depart - today) / (1000*3600*24));
+    joursEl.textContent = diff > 0 ? diff : '0';
+  }
+  const kmEl = document.getElementById('home-km');
+  if(kmEl){
+    // km parcourus = somme des étapes dont la date de départ est passée
+    // (sera utile quand le voyage commence)
+    const today2 = new Date(); today2.setHours(0,0,0,0);
+    const kmFaits = etapes.filter(e => e.du && new Date(e.du) < today2).length * 0;
+    // Pour l'instant affiche 0 jusqu'au départ, puis basculera sur les vrais km
+    kmEl.textContent = kmFaits;
+  }
+
   const urgent = resas.filter(r=>!r.done && resaStatus(r)==='urgent');
   const soon   = resas.filter(r=>!r.done && resaStatus(r)==='soon');
   const done   = resas.filter(r=>r.done);

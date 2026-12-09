@@ -2223,7 +2223,7 @@ function updateHomeNotif(){
   // Compteur départ
   const joursEl = document.getElementById('home-jours');
   if(joursEl){
-    const depart = etapes.length > 0 ? new Date(etapes[0].du) : new Date('2027-01-13');
+    const depart = new Date('2027-01-11'); // jour du vol (aligné avec J- dans étape actuelle)
     const diff = Math.ceil((depart - today0) / (1000*3600*24));
     joursEl.textContent = diff > 0 ? diff : '0';
   }

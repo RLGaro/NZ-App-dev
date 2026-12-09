@@ -326,12 +326,12 @@ body{min-height:100vh;background:#111;display:flex;justify-content:center;align-
     <div class="ac-card"><div class="ac-card-label">Départ dans</div><div class="ac-card-num"><span id="home-jours">—</span><span class="ac-card-unit">jours</span></div></div>
     <div class="ac-card"><div class="ac-card-label">Distance en km</div><div class="ac-card-num"><span id="home-km">0</span><span class="ac-card-unit">km</span></div></div>
   </div>
-  <div class="ac-etape">
-    <div class="ac-etape-photo"></div><div class="ac-etape-dark"></div><div class="ac-etape-green"></div>
+  <div class="ac-etape" id="ac-etape-card">
+    <div class="ac-etape-photo" id="ac-etape-photo-el"></div><div class="ac-etape-dark"></div><div class="ac-etape-green" id="ac-etape-green-el"></div>
     <div class="ac-etape-c">
-      <div class="ac-etape-label">Étape actuelle · Île du Nord</div>
-      <div class="ac-etape-name">Auckland</div>
-      <div class="ac-etape-dates">du 13 au 16 janvier</div>
+      <div class="ac-etape-label" id="ac-etape-label-el">Où on est</div>
+      <div class="ac-etape-name" id="ac-etape-name-el">Paris</div>
+      <div class="ac-etape-dates" id="ac-etape-dates-el">départ le 11 janvier</div>
     </div>
   </div>
 </div>
@@ -2217,22 +2217,90 @@ function resaDaysLabel(resa){
 }
 
 function updateHomeNotif(){
-  // ── Compteurs dynamiques ──
+  // ── Compteurs + étape actuelle dynamiques ──
+  const today0 = new Date(); today0.setHours(0,0,0,0);
+
+  // Compteur départ
   const joursEl = document.getElementById('home-jours');
   if(joursEl){
     const depart = etapes.length > 0 ? new Date(etapes[0].du) : new Date('2027-01-13');
-    const today = new Date(); today.setHours(0,0,0,0);
-    const diff = Math.ceil((depart - today) / (1000*3600*24));
+    const diff = Math.ceil((depart - today0) / (1000*3600*24));
     joursEl.textContent = diff > 0 ? diff : '0';
   }
   const kmEl = document.getElementById('home-km');
-  if(kmEl){
-    // km parcourus = somme des étapes dont la date de départ est passée
-    // (sera utile quand le voyage commence)
-    const today2 = new Date(); today2.setHours(0,0,0,0);
-    const kmFaits = etapes.filter(e => e.du && new Date(e.du) < today2).length * 0;
-    // Pour l'instant affiche 0 jusqu'au départ, puis basculera sur les vrais km
-    kmEl.textContent = kmFaits;
+  if(kmEl) kmEl.textContent = '0';
+
+  // Étape actuelle smart
+  const labelEl  = document.getElementById('ac-etape-label-el');
+  const nameEl   = document.getElementById('ac-etape-name-el');
+  const datesEl  = document.getElementById('ac-etape-dates-el');
+  const photoEl  = document.getElementById('ac-etape-photo-el');
+  const greenEl  = document.getElementById('ac-etape-green-el');
+  if(labelEl && nameEl && datesEl){
+    const D_VOL1  = new Date('2027-01-11'); // départ Paris
+    const D_VOL2  = new Date('2027-01-12'); // nuit en vol / escale Doha
+    const D_ARR   = new Date('2027-01-13'); // arrivée Auckland
+
+    const setPhoto = (url) => { if(photoEl) photoEl.style.backgroundImage = url ? `url('${url}')` : 'none'; };
+    const setGreen = (on)  => { if(greenEl) greenEl.style.display = on ? '' : 'none'; };
+
+    if(today0 < D_VOL1){
+      // ① Avant le départ : on est à Paris
+      labelEl.textContent = 'Où on est · avant le départ';
+      nameEl.textContent  = 'Paris 🗼';
+      nameEl.style.color  = '#fff';
+      datesEl.textContent = 'départ le 11 janvier · J-' + Math.ceil((D_VOL1 - today0)/(1000*3600*24));
+      setPhoto('https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=1200&q=80&auto=format&fit=crop');
+      setGreen(false);
+
+    } else if(today0.getTime() === D_VOL1.getTime()){
+      // ② J-départ : Paris → Doha
+      labelEl.textContent = 'En vol ✈️ · Paris → Doha';
+      nameEl.textContent  = 'Dans l\'avion';
+      nameEl.style.color  = '#fff';
+      datesEl.textContent = 'escale à Doha · décollage vers 1–2h du matin';
+      setPhoto('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1200&q=80&auto=format&fit=crop');
+      setGreen(false);
+
+    } else if(today0.getTime() === D_VOL2.getTime()){
+      // ③ J+1 : Doha → Melbourne → Auckland (19h de vol)
+      labelEl.textContent = 'En vol ✈️ · Doha → Melbourne → Auckland';
+      nameEl.textContent  = '19h de vol';
+      nameEl.style.color  = '#fff';
+      datesEl.textContent = 'arrivée Auckland le 13 janvier · 7h du matin';
+      setPhoto('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1200&q=80&auto=format&fit=crop');
+      setGreen(false);
+
+    } else {
+      // ④ Voyage en cours : chercher l'étape du jour dans le tableau
+      let cur = etapes.find(e => {
+        const du = new Date(e.du); du.setHours(0,0,0,0);
+        const au = new Date(e.au); au.setHours(23,59,59,999);
+        return today0 >= du && today0 <= au;
+      });
+      // Si entre deux étapes, prendre la prochaine
+      if(!cur) cur = etapes.find(e => new Date(e.du) > today0);
+
+      if(cur){
+        nameEl.style.color = '#BFFE67';
+        labelEl.textContent = 'Étape actuelle · ' + (cur.region || '');
+        nameEl.textContent  = cur.nom;
+        const du = new Date(cur.du); const au = new Date(cur.au);
+        const opts = {day:'numeric',month:'long'};
+        datesEl.textContent = 'du ' + du.toLocaleDateString('fr-FR',opts) + ' au ' + au.toLocaleDateString('fr-FR',opts);
+        const photo = cur.photo || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=1200&q=80&auto=format&fit=crop';
+        setPhoto(photo);
+        setGreen(true);
+      } else {
+        // Voyage terminé
+        labelEl.textContent = 'Voyage terminé 🏁';
+        nameEl.textContent  = 'De retour en France';
+        nameEl.style.color  = '#fff';
+        datesEl.textContent = '';
+        setPhoto('');
+        setGreen(false);
+      }
+    }
   }
 
   const urgent = resas.filter(r=>!r.done && resaStatus(r)==='urgent');

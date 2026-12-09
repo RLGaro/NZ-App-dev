@@ -329,7 +329,7 @@ body{min-height:100vh;background:#111;display:flex;justify-content:center;align-
   <div class="ac-etape" id="ac-etape-card">
     <div class="ac-etape-photo" id="ac-etape-photo-el"></div><div class="ac-etape-dark"></div><div class="ac-etape-green" id="ac-etape-green-el"></div>
     <div class="ac-etape-c">
-      <div class="ac-etape-label" id="ac-etape-label-el">Où on est</div>
+      <div class="ac-etape-label" id="ac-etape-label-el">Étape actuelle</div>
       <div class="ac-etape-name" id="ac-etape-name-el">Paris</div>
       <div class="ac-etape-dates" id="ac-etape-dates-el">départ le 11 janvier</div>
     </div>
@@ -2246,8 +2246,8 @@ function updateHomeNotif(){
 
     if(today0 < D_VOL1){
       // ① Avant le départ : on est à Paris
-      labelEl.textContent = 'Où on est · avant le départ';
-      nameEl.textContent  = 'Paris 🗼';
+      labelEl.textContent = 'Étape actuelle';
+      nameEl.textContent  = 'Paris';
       nameEl.style.color  = '#fff';
       datesEl.textContent = 'départ le 11 janvier · J-' + Math.ceil((D_VOL1 - today0)/(1000*3600*24));
       setPhoto('https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=1200&q=80&auto=format&fit=crop');
@@ -2255,19 +2255,19 @@ function updateHomeNotif(){
 
     } else if(today0.getTime() === D_VOL1.getTime()){
       // ② J-départ : Paris → Doha
-      labelEl.textContent = 'En vol ✈️ · Paris → Doha';
-      nameEl.textContent  = 'Dans l\'avion';
+      labelEl.textContent = 'Étape actuelle';
+      nameEl.textContent  = 'Paris → Doha';
       nameEl.style.color  = '#fff';
-      datesEl.textContent = 'escale à Doha · décollage vers 1–2h du matin';
+      datesEl.textContent = 'en vol · escale à Doha, décollage vers 1–2h du matin';
       setPhoto('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1200&q=80&auto=format&fit=crop');
       setGreen(false);
 
     } else if(today0.getTime() === D_VOL2.getTime()){
       // ③ J+1 : Doha → Melbourne → Auckland (19h de vol)
-      labelEl.textContent = 'En vol ✈️ · Doha → Melbourne → Auckland';
-      nameEl.textContent  = '19h de vol';
+      labelEl.textContent = 'Étape actuelle';
+      nameEl.textContent  = 'Doha → Auckland';
       nameEl.style.color  = '#fff';
-      datesEl.textContent = 'arrivée Auckland le 13 janvier · 7h du matin';
+      datesEl.textContent = 'en vol · escale Melbourne · arrivée Auckland 7h le 13 jan';
       setPhoto('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1200&q=80&auto=format&fit=crop');
       setGreen(false);
 

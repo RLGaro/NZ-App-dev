@@ -1615,24 +1615,462 @@ function importItineraireV3(){
 }
 
 // Suggestions d'activités par étape (mots-clés dans le nom)
+// Généré depuis "Itinéraire PVT NZ - quoi faire par étape.md" (9 déc. 2026)
+// ⚠️ Clés spécifiques AVANT les clés génériques (ex: 'Nelson Lakes' avant 'Nelson')
 const ACTI_SUGGESTIONS = {
-  'Auckland':          [{emoji:'🗼',nom:'Sky Tower',desc:'Vue panoramique à 328m',indoor:true},{emoji:'🍷',nom:'Waiheke Island',desc:'Vignobles & plages en ferry'},{emoji:'🌊',nom:'Muriwai Beach',desc:'Plage de sable noir & gannet colony'},{emoji:'🏙️',nom:'Ponsonby & Viaduct',desc:'Bars, restos, street food',indoor:true}],
-  'Hobbiton':          [{emoji:'🧙',nom:'Visite du village hobbit',desc:'La Comté grandeur nature'},{emoji:'🍺',nom:'Green Dragon Inn',desc:'Bière de la Comté',indoor:true},{emoji:'📸',nom:'Photos au coucher du soleil',desc:'Lumière magique sur les collines'}],
-  'Rotorua':           [{emoji:'♨️',nom:'Whakarewarewa',desc:'Village géothermal maori',indoor:true},{emoji:'🌲',nom:'Redwoods Forest',desc:'Treetop Walkway'},{emoji:'🧖',nom:'Polynesian Spa',desc:'Bains chauds avec vue sur le lac',indoor:true},{emoji:'🏄',nom:'Luge Skyline',desc:'Descente en luge sur la colline'}],
-  'Tongariro':         [{emoji:'🌋',nom:'Tongariro Alpine Crossing',desc:'La randonnée la plus célèbre de NZ'},{emoji:'🏔️',nom:'Mt Ngauruhoe',desc:'Le vrai Mt Doom'},{emoji:'🏕️',nom:'Whakapapa Village',desc:'Point de départ du crossing',indoor:true}],
-  'Wellington':        [{emoji:'🎬',nom:'Weta Workshop',desc:'Les effets spéciaux du LOTR',indoor:true},{emoji:'🚡',nom:'Cable Car',desc:'Vue sur la baie'},{emoji:'🏛️',nom:'Te Papa Museum',desc:'Gratuit, incontournable',indoor:true},{emoji:'🍻',nom:'Cuba Street',desc:'La rue la plus cool de Welly',indoor:true}],
-  'Abel Tasman':       [{emoji:'🚣',nom:'Kayak sea kayaking',desc:'Longer la côte en kayak'},{emoji:'🏖️',nom:'Plages du parc',desc:'Anchorage, Bark Bay, Onetahuti'},{emoji:'🚶',nom:'Abel Tasman Coast Track',desc:'Great Walk officielle'}],
-  'Queenstown':        [{emoji:'🪂',nom:'Saut en parachute',desc:'Au-dessus du lac Wakatipu'},{emoji:'🎿',nom:'Remarkables',desc:'Ski ou snowboard'},{emoji:'🤿',nom:'Bungy AJ Hackett',desc:'Kawarau Bridge'},{emoji:'🚢',nom:'TSS Earnslaw',desc:'Vieux vapeur sur le lac',indoor:true}],
-  'Milford Sound':     [{emoji:'⛵',nom:'Croisière fiord',desc:'Entre les falaises verticales',indoor:true},{emoji:'🚶',nom:'Milford Track',desc:'Great Walk légendaire'},{emoji:'🐬',nom:'Faune marine',desc:'Dauphins, pingouins, phoques'},{emoji:'🌊',nom:'Stirling Falls',desc:'Chute de 155m accessible en bateau'}],
-  'Wanaka':            [{emoji:'🌲',nom:'Roys Peak',desc:'Randonnée iconique vue sur le lac'},{emoji:'🌳',nom:'Wanaka Tree',desc:'Le willow le plus photographié du monde'},{emoji:'🎞️',nom:'Cinema Paradiso',desc:'Cinéma culte avec canapés & cookies',indoor:true},{emoji:'🏄',nom:'Lac Wanaka',desc:'SUP, kayak, swim'}],
-  'Dunedin':           [{emoji:'🐧',nom:'Péninsule d\'Otago',desc:'Pingouins à yeux jaunes & albatros'},{emoji:'🏰',nom:'Larnach Castle',desc:'Seul château de NZ',indoor:true},{emoji:'🚂',nom:'Taieri Gorge Railway',desc:'Train panoramique dans les gorges',indoor:true}],
-  'Franz Josef':       [{emoji:'🧊',nom:'Vol hélico glacier',desc:'Atterrissage sur le glacier'},{emoji:'🚶',nom:'Rando au pied du glacier',desc:'Accès libre depuis le parking'},{emoji:'♨️',nom:'Glacier Hot Pools',desc:'Piscines chaudes en plein air',indoor:true}],
-  'Coromandel':        [{emoji:'🏖️',nom:'Cathedral Cove',desc:'Arche naturelle iconique'},{emoji:'⛏️',nom:'Hot Water Beach',desc:'Creuse ton propre jacuzzi'},{emoji:'🌲',nom:'Kuaotunu',desc:'Plage sauvage préservée'}],
-  'Paihia':            [{emoji:'⛵',nom:'Bay of Islands',desc:'Croisière entre 144 îles'},{emoji:'🐬',nom:'Swim with dolphins',desc:'Dauphins sauvages'},{emoji:'🏛️',nom:'Waitangi Treaty Grounds',desc:'Naissance de la NZ moderne',indoor:true}],
-  'Brisbane':          [{emoji:'🌿',nom:'South Bank Parklands',desc:'Plage artificielle en ville'},{emoji:'🐨',nom:'Lone Pine Koala Sanctuary',desc:'Plus grand sanctuaire koalas du monde',indoor:true},{emoji:'🏙️',nom:'Story Bridge Climb',desc:'Vue 360° sur Brisbane'}],
-  'Gold Coast':        [{emoji:'🌊',nom:'Surfers Paradise',desc:'Plage emblématique'},{emoji:'🌲',nom:'Springbrook National Park',desc:'Cascades & forêt subtropicale'},{emoji:'🎢',nom:'Movie World',desc:'Warner Bros Theme Park',indoor:true}],
-  'Byron Bay':         [{emoji:'🏄',nom:'Surf à The Pass',desc:'Vague longue, débutants bienvenus'},{emoji:'🦅',nom:'Phare de Byron Bay',desc:'Point le plus à l\'est d\'Australie'},{emoji:'🌅',nom:'Sunrise au phare',desc:'Tradition locale'}],
-  'Sydney':            [{emoji:'🎭',nom:'Opéra de Sydney',desc:'Visite guidée ou spectacle',indoor:true},{emoji:'🌁',nom:'Harbour Bridge Climb',desc:'Au sommet du pont'},{emoji:'🏖️',nom:'Bondi Beach',desc:'La plage mythique'},{emoji:'🍽️',nom:'The Rocks',desc:'Quartier historique & marchés',indoor:true}],
+
+  // ── ÎLE DU NORD — descente ──────────────────────────────────────────────
+  'Auckland': [
+    {emoji:'🌋',nom:'Mount Eden au lever du soleil',desc:'Volcan au cœur de la ville, vue 360°'},
+    {emoji:'⛵',nom:'Rangitoto en ferry',desc:'Montée au sommet à travers les champs de lave'},
+    {emoji:'🌊',nom:'Piha & Lion Rock',desc:'Plage de sable noir sauvage, côte ouest'},
+    {emoji:'🦅',nom:'Fous de Bassan de Muriwai',desc:'Colonie de nidification (août–mars)'},
+    {emoji:'🏛️',nom:'Auckland Museum',desc:'Collection maorie & pacifique incontournable',indoor:true},
+    {emoji:'🏙️',nom:'Ponsonby & K Road',desc:'Cafés, restos, street food',indoor:true},
+    {emoji:'💎',nom:'Lake Wainamu',desc:'Lac caché derrière les dunes de Bethells Beach, baignade & glissades'},
+    {emoji:'🎨',nom:'Gibbs Farm',desc:'Parc de sculptures géantes sur réservation — un bijou pour une graphiste'},
+  ],
+
+  'Hobbiton': [
+    {emoji:'🧙',nom:'Visite guidée Hobbiton',desc:'La Comté grandeur nature, avec boisson au Green Dragon',indoor:true},
+    {emoji:'🍺',nom:'Evening Banquet Tour',desc:'Option banquet du soir dans le village hobbit',indoor:true},
+    {emoji:'💧',nom:'Wairere Falls',desc:'Plus haute cascade de l\'île du Nord, à 20 min de Matamata'},
+    {emoji:'💧',nom:'Te Waihou Blue Spring',desc:'Eau d\'une clarté irréelle, Putāruru'},
+  ],
+
+  'Huka': [
+    {emoji:'💧',nom:'Huka Falls',desc:'30 min, gratuit — eau turquoise ultra-puissante'},
+    {emoji:'💧',nom:'Aratiatia Rapids',desc:'Lâchers d\'eau spectaculaires à heures fixes'},
+  ],
+
+  'Tongariro': [
+    {emoji:'🌋',nom:'Tongariro Alpine Crossing',desc:'19,4 km — la rando la plus épique de NZ, départ 6h'},
+    {emoji:'🏔️',nom:'Tama Lakes',desc:'Deux lacs de cratère entre Ruapehu & Ngauruhoe'},
+    {emoji:'💧',nom:'Taranaki Falls',desc:'Boucle facile 2h depuis Whakapapa'},
+    {emoji:'💧',nom:'Tawhai Falls',desc:'La piscine de Gollum, 5 min de la route'},
+    {emoji:'🏕️',nom:'Lake Rotopounamu',desc:'Boucle en forêt au bord d\'un lac caché'},
+    {emoji:'⭐',nom:'Soirée étoiles',desc:'Ciel très pur au pied des volcans'},
+  ],
+
+  'Taranaki': [
+    {emoji:'🌋',nom:'Pouakai Tarns',desc:'Le reflet du volcan — LA photo iconique de NZ'},
+    {emoji:'💧',nom:'Dawson Falls & Wilkies Pools',desc:'Côté sud du volcan'},
+    {emoji:'🌉',nom:'Te Rewa Rewa Bridge',desc:'Cadre le volcan parfaitement — sur le Coastal Walkway'},
+    {emoji:'🎨',nom:'Len Lye Centre',desc:'Art cinétique — un must pour une graphiste',indoor:true},
+    {emoji:'🏖️',nom:'Three Sisters & Elephant Rock',desc:'À marée basse à Tongaporutu'},
+    {emoji:'💎',nom:'République de Whangamōmona',desc:'Village autoproclamé sur la Forgotten World Highway — tampon passeport au pub'},
+  ],
+
+  'Whanganui': [
+    {emoji:'🚤',nom:'Jet boat Bridge to Nowhere',desc:'Depuis Pipiriki dans le parc national'},
+    {emoji:'🛗',nom:'Durie Hill Elevator',desc:'Tunnel + ascenseur dans la colline, vue sur la ville'},
+    {emoji:'🛣️',nom:'Whanganui River Road',desc:'Villages de Jerusalem et Pipiriki'},
+    {emoji:'🎨',nom:'Sarjeant Gallery',desc:'Galerie récemment rénovée',indoor:true},
+  ],
+
+  'Wellington': [
+    {emoji:'🏛️',nom:'Te Papa',desc:'Musée national gratuit — prévoir une demi-journée',indoor:true},
+    {emoji:'🚡',nom:'Cable Car → Botanic Garden',desc:'Montée en cable car, descente à pied dans les jardins'},
+    {emoji:'🎬',nom:'Weta Workshop & Cave',desc:'Effets spéciaux du LOTR, ateliers',indoor:true},
+    {emoji:'🦉',nom:'Zealandia de nuit',desc:'Voir des kiwis en pleine ville'},
+    {emoji:'🏙️',nom:'Cuba Street',desc:'Friperies, street art, cafés',indoor:true},
+    {emoji:'🌊',nom:'Red Rocks',desc:'Balade côtière — phoques en hiver'},
+    {emoji:'🏔️',nom:'Putangirua Pinnacles',desc:'Le chemin des Morts du LOTR, ~2h aller-retour'},
+  ],
+
+  // ── ÎLE DU SUD — nord en été ────────────────────────────────────────────
+  'Picton': [
+    {emoji:'⛵',nom:'Arrivée en ferry par le Tory Channel',desc:'Rester dehors sur le pont'},
+    {emoji:'🚣',nom:'Kayak Queen Charlotte Sound',desc:'Eaux turquoise des Sounds'},
+    {emoji:'📮',nom:'Pelorus Mail Boat',desc:'Suivre la tournée du facteur dans les Sounds depuis Havelock'},
+    {emoji:'🦪',nom:'Moules vertes à Havelock',desc:'Havelock, capitale de la moule'},
+    {emoji:'🛣️',nom:'Queen Charlotte Drive',desc:'Route panoramique Picton → Havelock'},
+  ],
+
+  'Vignes Marlborough': [
+    {emoji:'🚲',nom:'Dégustations à vélo',desc:'Domaines autour de Renwick, à quelques km à vélo'},
+    {emoji:'✈️',nom:'Omaka Aviation Heritage Centre',desc:'Collection aéronautique de Peter Jackson (WWI)',indoor:true},
+    {emoji:'🏊',nom:'Pelorus Bridge',desc:'Baignade dans la rivière — scène des tonneaux du Hobbit'},
+    {emoji:'🌄',nom:'Wither Hills',desc:'Rando juste au-dessus de Blenheim'},
+    {emoji:'🛒',nom:'Marché fermier de Blenheim',desc:'Le dimanche matin'},
+  ],
+
+  'Abel Tasman': [
+    {emoji:'🦭',nom:'Kayak Tonga Island Reserve',desc:'Phoques & plages dorées'},
+    {emoji:'🚶',nom:'Coast Track',desc:'Bark Bay, Torrent Bay, Anchorage'},
+    {emoji:'🎿',nom:'Cleopatra\'s Pool',desc:'Toboggan naturel dans la rivière'},
+    {emoji:'🏖️',nom:'Te Pukatea Bay',desc:'L\'une des plus belles criques du parc'},
+    {emoji:'🚤',nom:'Water taxi & kayak combinés',desc:'Mix marche, kayak et nuits dans le parc'},
+    {emoji:'💎',nom:'Anapai Bay',desc:'Plage cachée en fin de Coast Track, accessible à pied ou en bateau seulement'},
+  ],
+
+  'Golden Bay': [
+    {emoji:'💧',nom:'Te Waikoropupū Springs',desc:'L\'une des eaux douces les plus claires au monde'},
+    {emoji:'🦭',nom:'Wharariki Beach & bébés phoques',desc:'Archway Islands et phoques dans les rochers'},
+    {emoji:'🦅',nom:'Excursion Farewell Spit',desc:'Seul moyen d\'y aller — guidé'},
+    {emoji:'🌿',nom:'Grove Scenic Reserve',desc:'Rochers calcaires et palmiers nikau'},
+    {emoji:'🍺',nom:'Mussel Inn à Takaka',desc:'Institution locale pour une soirée',indoor:true},
+    {emoji:'💎',nom:'Paines Ford',desc:'Trous d\'eau où se baignent les locaux, 3 km au sud de Takaka'},
+    {emoji:'🧗',nom:'Via ferrata de Takaka Hill',desc:'Nouvelle voie — matériel prêté sur place'},
+  ],
+
+  'Nelson Lakes': [
+    {emoji:'📸',nom:'Jetée du lac Rotoiti',desc:'La photo classique'},
+    {emoji:'🏔️',nom:'Robert Ridge → Angelus Hut',desc:'L\'un des plus beaux refuges du pays'},
+    {emoji:'🥾',nom:'Mt Robert Circuit',desc:'Rando avec vues sur le lac'},
+    {emoji:'🐍',nom:'Bellbird Walk & anguilles géantes',desc:'Kerr Bay'},
+  ],
+
+  'Nelson': [
+    {emoji:'🎨',nom:'World of WearableArt Museum',desc:'Costumes de défilés incroyables — un must pour une graphiste',indoor:true},
+    {emoji:'🛒',nom:'Marché du samedi',desc:''},
+    {emoji:'🚲',nom:'Great Taste Trail',desc:'Vignes, vergers, villages à vélo'},
+    {emoji:'💍',nom:'Jens Hansen',desc:'Le bijoutier qui a fabriqué l\'Anneau Unique',indoor:true},
+    {emoji:'🍺',nom:'Brasseries artisanales',desc:'Nelson = région du houblon',indoor:true},
+    {emoji:'💎',nom:'Motueka Saltwater Baths',desc:'Bassin d\'eau de mer en bord de baie, souvent désert au lever du soleil'},
+  ],
+
+  'Queen Charlotte': [
+    {emoji:'🚶',nom:'Queen Charlotte Track complet',desc:'Ship Cove → Anakiwa, 3–5 jours, sacs transportés en bateau'},
+    {emoji:'🐦',nom:'Motuara Island',desc:'Réserve d\'oiseaux en route'},
+    {emoji:'🏔️',nom:'Crêtes Kenepuru Saddle → Portage',desc:'Vue sur deux Sounds à la fois'},
+    {emoji:'🏕️',nom:'Furneaux Lodge ou Punga Cove',desc:'Pauses hôtel dans les Sounds',indoor:true},
+    {emoji:'🚵',nom:'Option VTT',desc:'Sections praticables à vélo'},
+  ],
+
+  'Vendanges': [
+    {emoji:'🚲',nom:'Dégustations à vélo',desc:'Sorties non faites en février'},
+    {emoji:'📸',nom:'Vignes en couleurs d\'automne',desc:'Jaune & rouge en avril — balades photo'},
+    {emoji:'🐋',nom:'Week-end à Kaikōura',desc:'1h45 — baleines possibles, prévoir 2 jours de suite'},
+    {emoji:'🥂',nom:'Fête de fin de vendanges',desc:'Avec l\'équipe',indoor:true},
+  ],
+
+  // ── ÎLE DU SUD — sud en automne ─────────────────────────────────────────
+  'Punakaiki': [
+    {emoji:'🥞',nom:'Pancake Rocks & blowholes',desc:'À marée haute pour les geysers de mer'},
+    {emoji:'🦭',nom:'Phoques de Cape Foulwind',desc:'Colonie côtière'},
+    {emoji:'🚣',nom:'Kayak dans les gorges Pororari',desc:'Rivière dans les gorges calcaires'},
+    {emoji:'💎',nom:'Oparara Arch (Karamea)',desc:'Plus grande arche naturelle du pays (200m × 37m) — 1h30 au nord'},
+    {emoji:'💎',nom:'Waiuta — ville fantôme',desc:'Chercheurs d\'or, mieux conservée de la Côte Ouest'},
+  ],
+
+  'Hokitika': [
+    {emoji:'💧',nom:'Hokitika Gorge',desc:'Eau turquoise laiteuse spectaculaire'},
+    {emoji:'💎',nom:'Sculpter son pendentif en pounamu',desc:'Jade vert dans un atelier'},
+    {emoji:'✨',nom:'Glowworm Dell',desc:'Gratuit, à la nuit tombée'},
+    {emoji:'🌅',nom:'Coucher de soleil plage de bois flotté',desc:'Hokitika'},
+    {emoji:'🚣',nom:'Kayak à l\'aube à Okarito',desc:'Lagune magique au lever du soleil'},
+    {emoji:'🥝',nom:'Sortie kiwi rowi à Okarito',desc:'L\'espèce de kiwi la plus rare, guidé'},
+  ],
+
+  'Franz Josef': [
+    {emoji:'🏔️',nom:'Héli-rando sur le glacier',desc:'Si budget & météo — expérience unique'},
+    {emoji:'🥾',nom:'Franz Josef Valley Walk',desc:'Gratuit — jusqu\'au point de vue'},
+    {emoji:'📸',nom:'Lake Matheson au lever du soleil',desc:'Le reflet du Mt Cook — arriver avant l\'aube'},
+    {emoji:'♨️',nom:'Glacier Hot Pools',desc:'Après une journée sous la pluie',indoor:true},
+    {emoji:'🥝',nom:'West Coast Wildlife Centre',desc:'Nurserie de kiwis',indoor:true},
+    {emoji:'💎',nom:'Welcome Flat Hot Pools',desc:'Sources chaudes face aux montagnes, 7h de marche sur le Copland Track'},
+  ],
+
+  'Haast': [
+    {emoji:'💧',nom:'Blue Pools',desc:'Eau bleue cristalline sous un pont suspendu'},
+    {emoji:'💧',nom:'Thunder Creek Falls',desc:'Impressionnante cascade'},
+    {emoji:'💧',nom:'Fantail Falls',desc:'Courte balade'},
+    {emoji:'👁️',nom:'Knights Point Lookout',desc:'Vue côte Ouest'},
+    {emoji:'🌊',nom:'Ship Creek',desc:'Dune, lac et forêt marécageuse'},
+  ],
+
+  'Wānaka': [
+    {emoji:'🌄',nom:'Roys Peak à l\'aube',desc:'La rando iconique — arriver avant le soleil'},
+    {emoji:'🏔️',nom:'Rob Roy Glacier Track',desc:'Mt Aspiring NP — l\'une des plus belles randos à la journée'},
+    {emoji:'🌳',nom:'That Wanaka Tree',desc:'Au lever du soleil'},
+    {emoji:'🚵',nom:'Isthmus Peak',desc:'Aussi beau que Roys Peak, moins fréquenté'},
+    {emoji:'🍂',nom:'Mélèzes dorés de Glendhu Bay',desc:'En automne'},
+    {emoji:'🎞️',nom:'Cinema Paradiso',desc:'Canapés et cookies chauds à l\'entracte',indoor:true},
+  ],
+
+  'Wanaka': [
+    {emoji:'🌄',nom:'Roys Peak à l\'aube',desc:'La rando iconique'},
+    {emoji:'🏔️',nom:'Rob Roy Glacier Track',desc:'Mt Aspiring NP'},
+    {emoji:'🌳',nom:'That Wanaka Tree',desc:'Au lever du soleil'},
+    {emoji:'🎞️',nom:'Cinema Paradiso',desc:'Canapés et cookies chauds',indoor:true},
+  ],
+
+  'Arrowtown': [
+    {emoji:'🍂',nom:'Arrow River Trail',desc:'Sous les feuillages d\'automne'},
+    {emoji:'⛏️',nom:'Orpaillage dans la rivière',desc:'Location de batée — chercher l\'or'},
+    {emoji:'🎬',nom:'Paradise & vallée du Dart',desc:'Lothlórien & Isengard du LOTR'},
+    {emoji:'🚶',nom:'Routeburn Falls en journée',desc:'Côté Glenorchy'},
+    {emoji:'🏘️',nom:'Quartier des chercheurs d\'or chinois',desc:'Histoire fascinante',indoor:true},
+  ],
+
+  'Queenstown': [
+    {emoji:'🥾',nom:'Ben Lomond',desc:'Ou au moins Skyline + luge'},
+    {emoji:'🛶',nom:'Shotover Jet',desc:'Jet boat dans les gorges'},
+    {emoji:'🤿',nom:'Kawarau Bungy',desc:'Le premier bungy du monde'},
+    {emoji:'♨️',nom:'Onsen Hot Pools',desc:'Bains chauds face aux gorges',indoor:true},
+    {emoji:'🍷',nom:'Gibbston Valley Pinot Noir',desc:'Vignoble en gorge'},
+    {emoji:'🚢',nom:'TSS Earnslaw',desc:'Vapeur historique jusqu\'à Walter Peak',indoor:true},
+    {emoji:'💎',nom:'Bob\'s Cove',desc:'Crique aux airs tropicaux sur la route de Glenorchy'},
+  ],
+
+  'Te Anau': [
+    {emoji:'⛵',nom:'Croisière Milford Sound',desc:'À la première heure — falaises verticales & cascades'},
+    {emoji:'🛣️',nom:'Milford Road',desc:'Mirror Lakes, Eglinton Valley, Homer Tunnel, The Chasm'},
+    {emoji:'🥾',nom:'Key Summit (Routeburn)',desc:'Vue sur trois vallées'},
+    {emoji:'✨',nom:'Grottes à vers luisants',desc:'En bateau depuis Te Anau'},
+    {emoji:'🐦',nom:'Takahē au sanctuaire',desc:'L\'oiseau qu\'on croyait éteint — gratuit'},
+    {emoji:'💎',nom:'Lake Mistletoe',desc:'Lac glaciaire, 45 min aller-retour en forêt sur la Milford Road'},
+    {emoji:'💎',nom:'Humboldt Falls',desc:'275m — crochet par la Hollyford Road'},
+    {emoji:'💎',nom:'Gemstone Beach',desc:'Chasse aux galets semi-précieux à Orepuki — étrangement addictive'},
+  ],
+
+  'Stewart': [
+    {emoji:'🥝',nom:'Sortie kiwis sauvages de nuit',desc:'Guidé — souvent garanti'},
+    {emoji:'🐦',nom:'Ulva Island',desc:'Sanctuaire d\'oiseaux sans prédateurs'},
+    {emoji:'🌅',nom:'Observation Rock',desc:'Au coucher du soleil'},
+    {emoji:'🐧',nom:'Ackers Point Lighthouse',desc:'Manchots bleus & pétrels au crépuscule'},
+    {emoji:'⭐',nom:'Aurores australes',desc:'L\'île est peu lumineuse — chercher par nuit claire'},
+  ],
+
+  'Catlins': [
+    {emoji:'🏮',nom:'Nugget Point Lighthouse',desc:'Au lever du soleil — une des plus belles scènes du pays'},
+    {emoji:'🐧',nom:'Roaring Bay',desc:'Manchots à yeux jaunes en fin de journée'},
+    {emoji:'💧',nom:'Purakaunui Falls & McLean Falls',desc:''},
+    {emoji:'🌿',nom:'Curio Bay — forêt pétrifiée',desc:'180 millions d\'années'},
+    {emoji:'🦭',nom:'Waipapa Point & lions de mer',desc:''},
+    {emoji:'🏔️',nom:'Slope Point',desc:'Point le plus au sud de l\'île du Sud'},
+    {emoji:'💎',nom:'Ōmāui',desc:'Coin de côte que les locaux gardent pour eux, près d\'Invercargill'},
+  ],
+
+  'Dunedin': [
+    {emoji:'🦅',nom:'Royal Albatross Centre',desc:'Taiaroa Head — les seuls albatros côtiers au monde'},
+    {emoji:'🐧',nom:'Penguin Place',desc:'Manchots à yeux jaunes de très près'},
+    {emoji:'🦭',nom:'Sandfly Bay',desc:'Lions de mer sur la plage'},
+    {emoji:'🏰',nom:'Larnach Castle',desc:'Seul château de NZ & jardins',indoor:true},
+    {emoji:'🎨',nom:'Street art centre-ville',desc:'Circuit des fresques'},
+    {emoji:'💎',nom:'The Pyramids (Okia Reserve)',desc:'Colonnes de basalte volcanique à escalader avec vue sur les lions de mer'},
+  ],
+
+  'Oamaru': [
+    {emoji:'🪨',nom:'Moeraki Boulders',desc:'À marée basse'},
+    {emoji:'🐧',nom:'Colonie de manchots bleus le soir',desc:''},
+    {emoji:'🏘️',nom:'Quartier victorien d\'Oamaru',desc:'Architecture unique'},
+    {emoji:'🤖',nom:'Steampunk HQ',desc:'Musée steampunk délirant',indoor:true},
+    {emoji:'🐧',nom:'Bushy Beach',desc:'Manchots à yeux jaunes au crépuscule'},
+    {emoji:'🌿',nom:'Elephant Rocks (Narnia)',desc:'Sur la route de Mt Cook'},
+  ],
+
+  'Aoraki': [
+    {emoji:'🥾',nom:'Hooker Valley Track',desc:'Lac glaciaire & icebergs — la plus belle rando facile de NZ'},
+    {emoji:'🏔️',nom:'Tasman Glacier & Blue Lakes',desc:''},
+    {emoji:'🏔️',nom:'Sealy Tarns',desc:'2 200 marches — vue incroyable sur le massif'},
+    {emoji:'⭐',nom:'Soirée étoiles guidée',desc:'Ciel parmi les meilleurs du pays'},
+    {emoji:'🛩️',nom:'Ski-plane sur le glacier',desc:'Option coûteuse mais inoubliable'},
+  ],
+
+  'Pukaki': [
+    {emoji:'👁️',nom:'Peters Lookout',desc:'Vue sur Pukaki avec le Mt Cook au fond'},
+    {emoji:'🐟',nom:'Saumon frais Mt Cook Alpine Salmon',desc:'Directement à la ferme'},
+    {emoji:'⛪',nom:'Église du Bon Pasteur de nuit',desc:'Avec les étoiles en fond'},
+    {emoji:'⭐',nom:'Dark Sky Project',desc:'Soirée astronomie guidée'},
+    {emoji:'♨️',nom:'Tekapo Springs',desc:'Bains chauds face au lac',indoor:true},
+    {emoji:'💎',nom:'Ben Ōhau / Gretas Stream',desc:'Tussacs dorés avec vue sur le lac Ōhau & forêt de hêtres'},
+  ],
+
+  'Akaroa': [
+    {emoji:'🐬',nom:'Croisière dauphins d\'Hector',desc:'Les plus petits dauphins du monde'},
+    {emoji:'🎨',nom:'The Giant\'s House',desc:'Jardin de mosaïques spectaculaire — un must pour une graphiste'},
+    {emoji:'🛣️',nom:'Summit Road',desc:'Crêtes de Banks Peninsula'},
+    {emoji:'🧀',nom:'Fromagerie de Barrys Bay',desc:'Fromage artisanal'},
+    {emoji:'🏘️',nom:'Le village et son histoire française',desc:'Architecture & cafés',indoor:true},
+  ],
+
+  // ── CHRISTCHURCH & REMONTÉE ─────────────────────────────────────────────
+  'Christchurch': [
+    {emoji:'🌿',nom:'Botanic Gardens & Hagley Park',desc:'Gratuit'},
+    {emoji:'🏛️',nom:'Quake City',desc:'Comprendre les séismes de 2011',indoor:true},
+    {emoji:'🎨',nom:'Christchurch Art Gallery',desc:'Gratuit',indoor:true},
+    {emoji:'❄️',nom:'International Antarctic Centre',desc:'Expérience immersive',indoor:true},
+    {emoji:'⛷️',nom:'Ski au Mt Hutt',desc:'~1h30 de route'},
+    {emoji:'💎',nom:'He Puna Taimoana à New Brighton',desc:'Bains chauds face à la mer au lever du soleil'},
+    {emoji:'💎',nom:'Castle Hill (Kura Tawhiti)',desc:'Champ de rochers géants sur la route d\'Arthur\'s Pass'},
+    {emoji:'🎬',nom:'Mt Sunday (Edoras)',desc:'Site du LOTR — Hakatere Park, au milieu de nulle part'},
+  ],
+
+  'Hanmer': [
+    {emoji:'♨️',nom:'Piscines thermales de Hanmer',desc:'Idéales sous la neige',indoor:true},
+    {emoji:'🥾',nom:'Conical Hill',desc:'Vue sur les Alpes et la station'},
+    {emoji:'🛶',nom:'Jet boat gorges de la Waiau',desc:''},
+    {emoji:'🚵',nom:'Forêts de Hanmer à VTT',desc:''},
+  ],
+
+  'Kaikōura': [
+    {emoji:'🐋',nom:'Whale Watch',desc:'Cachalots toute l\'année — baleines à bosse en hiver'},
+    {emoji:'🦅',nom:'Sortie albatros',desc:'L\'hiver est la meilleure saison'},
+    {emoji:'🦭',nom:'Péninsule de Kaikōura & Point Kean',desc:'Colonie de phoques au bout du sentier'},
+    {emoji:'🦞',nom:'Langouste au Nin\'s Bin',desc:'Cabane au bord de la route'},
+    {emoji:'🏔️',nom:'Mt Fyffe',desc:'Vue mer + montagnes enneigées'},
+  ],
+
+  // Wellington 2e passage matchera la clé 'Wellington' déjà définie ✓
+
+  'Taupo': [
+    {emoji:'♨️',nom:'Otumuheke Stream (Spa Park)',desc:'Source chaude gratuite dans la rivière'},
+    {emoji:'💧',nom:'Huka Falls',desc:'30 min — eau turquoise spectaculaire'},
+    {emoji:'⚓',nom:'Gravures maories de Mine Bay',desc:'En bateau ou kayak'},
+    {emoji:'🌋',nom:'Craters of the Moon',desc:'Sentier parmi les fumerolles'},
+    {emoji:'🌋',nom:'Orakei Korako',desc:'Vallée géothermique cachée, en bateau'},
+    {emoji:'🪂',nom:'Saut en parachute au-dessus du lac',desc:'Option frissons'},
+  ],
+
+  'Napier': [
+    {emoji:'🎨',nom:'Visite guidée Art Déco',desc:'À pied ou en voiture ancienne — un must pour une graphiste',indoor:true},
+    {emoji:'🌄',nom:'Te Mata Peak au lever du soleil',desc:'Vue sur la baie'},
+    {emoji:'🍷',nom:'Vignobles Gimblett Gravels',desc:'Craggy Range et autres domaines'},
+    {emoji:'🛒',nom:'Marché fermier de Hastings',desc:'Le dimanche matin'},
+    {emoji:'🏛️',nom:'MTG Hawke\'s Bay',desc:'Musée & galerie',indoor:true},
+  ],
+
+  'East Cape': [
+    {emoji:'🌅',nom:'Phare d\'East Cape',desc:'~700 marches — premier lever de soleil en NZ'},
+    {emoji:'🌊',nom:'Tolaga Bay Wharf',desc:'Le plus long quai du pays + Cooks Cove Walkway'},
+    {emoji:'🐟',nom:'Tatapouri — raies pastenagues',desc:'Sur le récif à marée basse, guidé'},
+    {emoji:'⛪',nom:'Église St Mary de Tikitiki',desc:'Sculptures maories exceptionnelles',indoor:true},
+    {emoji:'🌿',nom:'Te Waha o Rerekohu',desc:'Plus grand pōhutukawa du pays (Te Araroa)'},
+    {emoji:'💎',nom:'Morere Hot Springs',desc:'Bains chauds en forêt, sur la route Napier → Gisborne'},
+    {emoji:'🛤️',nom:'Rere Rockslide',desc:'Toboggan naturel de 60 m'},
+  ],
+
+  // ── ÎLE DU NORD — fin de voyage ─────────────────────────────────────────
+  'Tauranga': [
+    {emoji:'🌄',nom:'Mauao (Mount Maunganui)',desc:'Sommet au lever du soleil'},
+    {emoji:'♨️',nom:'Mount Hot Pools',desc:'Piscines d\'eau de mer chaude',indoor:true},
+    {emoji:'✨',nom:'McLaren Falls Park',desc:'Vers luisants la nuit, gratuit'},
+    {emoji:'⛏️',nom:'Karangahake Gorge',desc:'Tunnels miniers et ponts suspendus'},
+    {emoji:'🏖️',nom:'Orokawa Bay',desc:'Depuis Waihi Beach'},
+  ],
+
+  'Rotorua': [
+    {emoji:'🌋',nom:'Wai-O-Tapu',desc:'Champagne Pool & geyser Lady Knox à 10h15 pile'},
+    {emoji:'♨️',nom:'Kerosene Creek',desc:'Rivière chaude en forêt, gratuite'},
+    {emoji:'🏘️',nom:'Whakarewarewa',desc:'Village maori vivant'},
+    {emoji:'🌃',nom:'Redwoods Treewalk de nuit',desc:'Passerelles lumineuses dans les séquoias'},
+    {emoji:'🌋',nom:'Waimangu Volcanic Valley',desc:''},
+    {emoji:'🦶',nom:'Kuirau Park',desc:'Bains de pieds gratuits en ville'},
+    {emoji:'🧖',nom:'Polynesian Spa',desc:'En fin de journée',indoor:true},
+  ],
+
+  'Waitomo': [
+    {emoji:'✨',nom:'Black Water Rafting',desc:'En chambre à air sous les vers luisants'},
+    {emoji:'✨',nom:'Waitomo Glowworm Caves',desc:'En bateau — à couper le souffle',indoor:true},
+    {emoji:'✨',nom:'Ruakuri Cave',desc:'Circuit en spirale, très beau',indoor:true},
+    {emoji:'✨',nom:'Ruakuri Scenic Reserve',desc:'Vers luisants gratuits à la nuit tombée'},
+    {emoji:'🌿',nom:'Mangapohue Natural Bridge',desc:'Gratuit'},
+    {emoji:'💎',nom:'Ruakuri Walk',desc:'Calcaire, grottes & tunnels gratuits — vers luisants le soir'},
+  ],
+
+  'Raglan': [
+    {emoji:'🏄',nom:'Cours de surf à Ngarunui Beach',desc:'Idéal pour les débutants'},
+    {emoji:'👀',nom:'Vague de Manu Bay',desc:'Regarder les surfeurs sur l\'une des meilleures vagues de NZ'},
+    {emoji:'💧',nom:'Bridal Veil Falls (Waireinga)',desc:''},
+    {emoji:'🥾',nom:'Mt Karioi',desc:'Rando au-dessus de la mer'},
+    {emoji:'🎨',nom:'Hamilton Gardens',desc:'Jardins thématiques magnifiques — 45 min'},
+    {emoji:'💎',nom:'Kāwhia Hot Water Beach',desc:'Comme au Coromandel mais sans la foule — pelle à apporter'},
+  ],
+
+  'Coromandel': [
+    {emoji:'🏛️',nom:'Cathedral Cove',desc:'Arche naturelle iconique — sentier ou kayak'},
+    {emoji:'♨️',nom:'Hot Water Beach',desc:'Creuser ton jacuzzi 2h avant/après marée basse'},
+    {emoji:'🚣',nom:'Kayak guidé depuis Hahei',desc:''},
+    {emoji:'🏖️',nom:'New Chums Beach',desc:'Plage restée sauvage'},
+    {emoji:'🚂',nom:'Driving Creek Railway',desc:'Petit train d\'artiste et poterie',indoor:true},
+    {emoji:'💎',nom:'Little Bay (Waikawau)',desc:'Plage que les locaux ont réussi à garder secrète'},
+  ],
+
+  'Waiheke': [
+    {emoji:'🍷',nom:'Vignobles Waiheke',desc:'Mudbrick, Man O\' War'},
+    {emoji:'🚶',nom:'Te Ara Hura',desc:'Sentier côtier de Waiheke'},
+    {emoji:'🏖️',nom:'Onetangi & Oneroa',desc:'Les meilleures plages de l\'île'},
+    {emoji:'♨️',nom:'Kaitoke Hot Springs',desc:'Sources naturelles sur Great Barrier Island'},
+    {emoji:'🏔️',nom:'Hirakimata (Mt Hobson)',desc:'Point culminant de Great Barrier'},
+    {emoji:'⭐',nom:'Soirée étoiles guidée',desc:'Great Barrier est un sanctuaire Dark Sky'},
+  ],
+
+  'Fidji': [
+    {emoji:'⛵',nom:'Yasawa Flyer',desc:'Tour des îles Yasawa avec le pass catamaran'},
+    {emoji:'🏊',nom:'Blue Lagoon — Nanuya Lailai',desc:''},
+    {emoji:'🦈',nom:'Grottes de Sawa-i-Lau',desc:'Plongée en apnée dans une grotte'},
+    {emoji:'🐠',nom:'Nager avec les raies manta',desc:'Saison mai–octobre'},
+    {emoji:'🥥',nom:'Cérémonie du kava (sevusevu)',desc:'Dans un village local'},
+    {emoji:'🤿',nom:'Snorkeling récifs',desc:'Directement depuis la plage'},
+  ],
+
+  'Tutukaka': [
+    {emoji:'🤿',nom:'Poor Knights — Rikoriko Cave',desc:'L\'une des plus grandes grottes marines au monde'},
+    {emoji:'🏖️',nom:'Matapouri Bay',desc:''},
+    {emoji:'💧',nom:'Whangarei Falls',desc:''},
+    {emoji:'✨',nom:'Abbey Caves',desc:'Grottes à vers luisants gratuites, en autonomie'},
+    {emoji:'🎨',nom:'Hundertwasser Art Centre',desc:'Architecture délirante à Whangarei',indoor:true},
+  ],
+
+  'Bay of Islands': [
+    {emoji:'🏛️',nom:'Waitangi Treaty Grounds',desc:'Lieu fondateur du pays',indoor:true},
+    {emoji:'⛵',nom:'Croisière Hole in the Rock',desc:'Avec les dauphins (observation)'},
+    {emoji:'⛵',nom:'R. Tucker Thompson',desc:'Journée en voilier sur la baie'},
+    {emoji:'🚣',nom:'Kayak jusqu\'aux Haruru Falls',desc:''},
+    {emoji:'💎',nom:'Cape Brett Track',desc:'Rando 2 jours peu connue jusqu\'à un phare'},
+  ],
+
+  'Cape Reinga': [
+    {emoji:'🌊',nom:'Phare — rencontre des deux mers',desc:'Extrême nord de NZ'},
+    {emoji:'🏂',nom:'Sandboard sur les dunes de Te Paki',desc:'Location sur place'},
+    {emoji:'🏖️',nom:'Tapotupotu Bay',desc:'Baie sauvage près du phare'},
+    {emoji:'🐟',nom:'Fish & chips de Mangonui',desc:'Réputés dans tout le pays'},
+    {emoji:'🏖️',nom:'Matai Bay',desc:'Péninsule de Karikari'},
+  ],
+
+  'Waipoua': [
+    {emoji:'🌳',nom:'Tāne Mahuta',desc:'Le kauri géant, dieu de la forêt'},
+    {emoji:'🛤️',nom:'Rākau Rangatira walkway',desc:'Passerelle vers Te Matua Ngahere & Four Sisters (ouvert nov. 2026)'},
+    {emoji:'🌙',nom:'Visite guidée de nuit',desc:'Avec un guide maori (Footprints Waipoua)'},
+    {emoji:'🌊',nom:'Dunes d\'Opononi',desc:'Sur le port d\'Hokianga'},
+    {emoji:'💎',nom:'Koutu Boulders (Hokianga)',desc:'Rochers parfaitement sphériques, sans personne'},
+    {emoji:'💎',nom:'Kohukohu',desc:'Village historique et petites galeries d\'art'},
+  ],
+
+  // ── AUSTRALIE ───────────────────────────────────────────────────────────
+  'Brisbane': [
+    {emoji:'🏖️',nom:'Streets Beach à South Bank',desc:'Lagon gratuit en pleine ville'},
+    {emoji:'🐨',nom:'Lone Pine Koala Sanctuary',desc:'Plus grand sanctuaire de koalas du monde',indoor:true},
+    {emoji:'🎨',nom:'GOMA (Gallery of Modern Art)',desc:'Gratuit — top pour une graphiste',indoor:true},
+    {emoji:'🌅',nom:'Kangaroo Point Cliffs',desc:'Coucher de soleil classique'},
+    {emoji:'⛵',nom:'CityCat sur la rivière',desc:'CityHopper gratuit'},
+  ],
+
+  'Gold Coast': [
+    {emoji:'✨',nom:'Natural Bridge de nuit',desc:'Vers luisants en pleine nature, gratuit'},
+    {emoji:'💧',nom:'Purling Brook Falls',desc:'Et Best of All Lookout à Springbrook'},
+    {emoji:'🏄',nom:'Burleigh Heads',desc:'Balade dans le parc & vue sur les surfeurs'},
+    {emoji:'🌿',nom:'Tamborine Mountain',desc:'Passerelle dans la canopée & Gallery Walk'},
+  ],
+
+  'Byron Bay': [
+    {emoji:'🌅',nom:'Cape Byron au lever du soleil',desc:'Point le plus à l\'est du continent'},
+    {emoji:'🐬',nom:'Kayak avec les dauphins',desc:''},
+    {emoji:'🏄',nom:'Cours de surf',desc:''},
+    {emoji:'🛒',nom:'Marché communautaire',desc:'1er dimanche du mois'},
+    {emoji:'💧',nom:'Minyon Falls (Nightcap NP)',desc:''},
+  ],
+
+  'Sydney': [
+    {emoji:'🥾',nom:'Bondi → Coogee Coastal Walk',desc:'6 km le long des falaises'},
+    {emoji:'🎭',nom:'Opéra de Sydney',desc:'Visite guidée',indoor:true},
+    {emoji:'🌁',nom:'Harbour Bridge Climb',desc:'Au sommet du pont'},
+    {emoji:'⛴️',nom:'Ferry pour Manly',desc:'Et Spit to Manly Walk'},
+    {emoji:'🏔️',nom:'Blue Mountains',desc:'Three Sisters, Wentworth Falls, Grand Canyon Track'},
+    {emoji:'🏆',nom:'Finale RWC le 13 novembre',desc:'Au stade ou dans un bar avec la famille'},
+  ],
 };
 
 function getActiSuggestions(nomEtape){

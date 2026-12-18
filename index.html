@@ -1347,10 +1347,12 @@ function rebuildEtapeList(){
     card.dataset.idx=i;
     const fallback=ET_FALLBACKS[i%ET_FALLBACKS.length];
     const pp = e.type ? TYPE_PILL[e.type] : null;
+    const lotrDot = isLotrEtape(e) ? `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;border:1.5px solid #FFD700;background:#1a0d00;box-shadow:0 0 4px rgba(255,215,0,.5);flex-shrink:0;"></span>` : '';
     const catBadge = pp ? `<div style="position:absolute;top:12px;right:12px;display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:12px;background:${pp.bg};border:1px solid ${pp.bd};backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);">
       <svg viewBox="0 0 24 24" width="10" height="10" fill="none" style="flex-shrink:0;"><path d="${pp.path}" stroke="${pp.tx}" stroke-width="1.6" stroke-linejoin="round"/></svg>
       <span style="font-family:'Aeonik',sans-serif;font-size:10px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:${pp.tx};">${pp.lb}</span>
-    </div>` : '';
+      ${lotrDot}
+    </div>` : lotrDot ? `<div style="position:absolute;top:12px;right:12px;">${lotrDot}</div>` : '';
     card.innerHTML=`
       <div class="et-photo" style="position:absolute;inset:0;background-color:${fallback};${e.photo?`background-image:url('${e.photo}');background-size:cover;background-position:center;`:''}"></div>
       <div class="et-dark"></div>${isCurrent?'<div class="et-green"></div>':''}
@@ -1364,7 +1366,7 @@ function rebuildEtapeList(){
         <div class="et-text-col">
           <div style="font-family:'Aeonik',sans-serif;font-size:11px;font-weight:700;color:rgba(255,255,255,.3);letter-spacing:.6px;margin-bottom:1px;">${String(i+1).padStart(2,'0')}</div>
           <div class="et-region">${e.region||''}</div>
-          <div class="et-name" style="display:flex;align-items:center;gap:5px;">${e.nom}${isLotrEtape(e)?'<span style="display:inline-block;width:8px;height:8px;border-radius:50%;border:1.5px solid #FFD700;background:#1a0d00;box-shadow:0 0 4px rgba(255,215,0,.5);flex-shrink:0;"></span>':''}</div>
+          <div class="et-name">${e.nom}</div>
           <div class="et-dates">${etapeDatesStr(e)}</div>
         </div>
       </div>`;

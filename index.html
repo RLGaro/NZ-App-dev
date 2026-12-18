@@ -1364,7 +1364,7 @@ function rebuildEtapeList(){
         <div class="et-text-col">
           <div style="font-family:'Aeonik',sans-serif;font-size:11px;font-weight:700;color:rgba(255,255,255,.3);letter-spacing:.6px;margin-bottom:1px;">${String(i+1).padStart(2,'0')}</div>
           <div class="et-region">${e.region||''}</div>
-          <div class="et-name">${e.nom}${isLotrEtape(e)?' 💍':''}</div>
+          <div class="et-name" style="display:flex;align-items:center;gap:5px;">${e.nom}${isLotrEtape(e)?'<span style="display:inline-block;width:8px;height:8px;border-radius:50%;border:1.5px solid #FFD700;background:#1a0d00;box-shadow:0 0 4px rgba(255,215,0,.5);flex-shrink:0;"></span>':''}</div>
           <div class="et-dates">${etapeDatesStr(e)}</div>
         </div>
       </div>`;
@@ -2592,7 +2592,7 @@ function rebuildMapMarkers(){
     const sz=isA?22:16;
     const fs=isA?9:7;
     const num=String(i+1).padStart(2,'0');
-    const lotrBadge=isLotrEtape(e)?`<div style="position:absolute;top:-5px;right:-5px;font-size:9px;line-height:1;filter:drop-shadow(0 0 2px rgba(0,0,0,.8));">💍</div>`:'';
+    const lotrBadge=isLotrEtape(e)?`<div style="position:absolute;top:-3px;right:-3px;width:7px;height:7px;border-radius:50%;border:1.5px solid #FFD700;background:#1a0d00;box-shadow:0 0 4px rgba(255,215,0,.7);"></div>`:'';
     const dot=L.divIcon({
       html:`<div style="position:relative;width:${sz}px;height:${sz}px;"><div style="width:${sz}px;height:${sz}px;border-radius:50%;background:${isA?col:'rgba(0,0,0,.55)'};border:2px solid ${col};box-shadow:0 2px 8px rgba(0,0,0,.6);opacity:${hidden?.08:1};transition:opacity .3s;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;font-size:${fs}px;font-weight:700;color:${isA?'#000':'#fff'};line-height:1;">${num}</div>${lotrBadge}</div>`,
       iconSize:[sz+4,sz+4],iconAnchor:[(sz+4)/2,(sz+4)/2],className:''

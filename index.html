@@ -232,6 +232,10 @@ body{min-height:100vh;background:#111;display:flex;justify-content:center;align-
 .et-filter-chip.factive-pepite{background:rgba(255,192,233,.15);border-color:rgba(255,192,233,.35);color:#FFC0E9;}
 .et-filter-chip.factive-work{background:rgba(139,191,255,.15);border-color:rgba(139,191,255,.35);color:#8BBFFF;}
 .et-filter-chip.factive-au{background:rgba(255,180,80,.15);border-color:rgba(255,180,80,.35);color:#FFB450;}
+.et-filter-chip#fc-lotr{color:rgba(255,220,100,.5);border-color:rgba(255,220,100,.18);}
+.et-filter-chip.factive-lotr{background:rgba(255,220,100,.18);border-color:rgba(255,220,100,.4);color:#FFD700;}
+.cfc#cfc-lotr{color:rgba(255,220,100,.5);border-color:rgba(255,220,100,.18);}
+.cfc#cfc-lotr.cfactive{background:rgba(255,220,100,.18);border-color:rgba(255,220,100,.4);color:#FFD700;}
 /* Badge type carte */
 .et-type-badge{position:absolute;top:11px;left:14px;font-size:13px;line-height:1;z-index:5;}
 .et-action-bar.show{display:flex;}
@@ -332,6 +336,7 @@ body{min-height:100vh;background:#111;display:flex;justify-content:center;align-
       <div class="ac-etape-label" id="ac-etape-label-el">Étape actuelle</div>
       <div class="ac-etape-name" id="ac-etape-name-el">Paris</div>
       <div class="ac-etape-dates" id="ac-etape-dates-el">départ le 11 janvier</div>
+      <div id="home-event-line" style="display:none;font-family:'Aeonik',sans-serif;font-size:11px;color:#FFD700;margin-top:5px;line-height:1.3;"></div>
     </div>
   </div>
 </div>
@@ -624,6 +629,7 @@ body{min-height:100vh;background:#111;display:flex;justify-content:center;align-
       <div class="et-filter-chip" id="fc-must" onclick="setEtapeFilter('must')"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" style="flex-shrink:0;"><path d="M12 2l2.9 6.3L22 9.3l-5 4.9 1.2 6.8L12 17.8l-6.2 3.2L7 14.2 2 9.3l7.1-1z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Incontournables</div>
       <div class="et-filter-chip" id="fc-pepite" onclick="setEtapeFilter('pepite')"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" style="flex-shrink:0;"><path d="M12 3l5 5-5 13L7 8l5-5z M7 8h10" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Pépites</div>
       <div class="et-filter-chip" id="fc-work" onclick="setEtapeFilter('work')"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" style="flex-shrink:0;"><path d="M2 8h20v13H2z M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Work</div>
+      <div class="et-filter-chip" id="fc-lotr" onclick="setEtapeFilter('lotr')">💍 LOTR</div>
     </div>
     <div id="et-list"></div>
     <div style="height:30px;"></div>
@@ -642,6 +648,7 @@ body{min-height:100vh;background:#111;display:flex;justify-content:center;align-
     <div class="cfc" id="cfc-must" onclick="setCarteFilter('must')"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" style="flex-shrink:0;"><path d="M12 2l2.9 6.3L22 9.3l-5 4.9 1.2 6.8L12 17.8l-6.2 3.2L7 14.2 2 9.3l7.1-1z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Incontournables</div>
     <div class="cfc" id="cfc-pepite" onclick="setCarteFilter('pepite')"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" style="flex-shrink:0;"><path d="M12 3l5 5-5 13L7 8l5-5z M7 8h10" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Pépites</div>
     <div class="cfc" id="cfc-work" onclick="setCarteFilter('work')"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" style="flex-shrink:0;"><path d="M2 8h20v13H2z M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>Work</div>
+    <div class="cfc" id="cfc-lotr" onclick="setCarteFilter('lotr')">💍 LOTR</div>
   </div>
   <!-- Zoom +/− -->
   <div class="carte-zoom">
@@ -728,6 +735,12 @@ body{min-height:100vh;background:#111;display:flex;justify-content:center;align-
           Ajouter une activité
         </div>
       </div>
+
+      <!-- Sites LOTR (si étape LOTR) -->
+      <div id="etd-lotr-section" style="margin-bottom:0;"></div>
+
+      <!-- Événements & jours fériés pendant l'étape -->
+      <div id="etd-events-section" style="margin-bottom:0;"></div>
 
       <!-- Réservations liées (en premier) -->
       <div style="font-family:'Aeonik',sans-serif;font-size:10px;font-weight:700;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;padding-left:2px;">Réservations</div>
@@ -1246,13 +1259,14 @@ let carteFilter = null; // idem pour la carte
 
 function setCarteFilter(type){
   carteFilter = (type === carteFilter) ? null : type;
-  ['all','must','pepite','work','au'].forEach(k=>{
+  ['all','must','pepite','work','au','lotr'].forEach(k=>{
     const c=document.getElementById('cfc-'+k);
     if(c) c.classList.toggle('cfactive', k===(carteFilter||'all'));
   });
   // Repositionner carteIdx sur la 1ère étape visible si la courante est filtrée
-  if(carteFilter && etapes[carteIdx] && etapes[carteIdx].type!==carteFilter){
-    const first=etapes.findIndex(e=>e.type===carteFilter);
+  const isVisibleCarte = e => carteFilter==='lotr' ? isLotrEtape(e) : (carteFilter ? e.type===carteFilter : true);
+  if(carteFilter && etapes[carteIdx] && !isVisibleCarte(etapes[carteIdx])){
+    const first=etapes.findIndex(e=>isVisibleCarte(e));
     if(first>=0) carteIdx=first;
   }
   buildCarteStrip();
@@ -1266,7 +1280,7 @@ let _pressTimer = null;
 function setEtapeFilter(type){
   etapeFilter = (type === etapeFilter) ? null : type; // toggle
   // Update chip styles
-  ['all','must','pepite','work','au'].forEach(k=>{
+  ['all','must','pepite','work','au','lotr'].forEach(k=>{
     const c=document.getElementById('fc-'+k);
     if(c) c.className='et-filter-chip';
   });
@@ -1325,7 +1339,7 @@ function rebuildEtapeList(){
   };
 
   etapes.forEach((e,i)=>{
-    if(etapeFilter && e.type !== etapeFilter) return;
+    if(etapeFilter === 'lotr' ? !isLotrEtape(e) : (etapeFilter && e.type !== etapeFilter)) return;
     const isCurrent=(i===currentIdx);
     const card=document.createElement('div');
     card.className='et-card';
@@ -1350,7 +1364,7 @@ function rebuildEtapeList(){
         <div class="et-text-col">
           <div style="font-family:'Aeonik',sans-serif;font-size:11px;font-weight:700;color:rgba(255,255,255,.3);letter-spacing:.6px;margin-bottom:1px;">${String(i+1).padStart(2,'0')}</div>
           <div class="et-region">${e.region||''}</div>
-          <div class="et-name">${e.nom}</div>
+          <div class="et-name">${e.nom}${isLotrEtape(e)?' 💍':''}</div>
           <div class="et-dates">${etapeDatesStr(e)}</div>
         </div>
       </div>`;
@@ -1549,14 +1563,14 @@ const TYPE_ICON  = {
 const ITINERAIRE_V3 = [
   // ① NI DESCENTE — mi-janvier → fin janvier (avec les amis)
   {nom:'Auckland — arrivée + van',type:'must',region:'Île du Nord',du:'2027-01-13',au:'2027-01-16',lat:-36.8485,lng:174.7633},
-  {nom:'Hobbiton — à deux',type:'must',region:'Île du Nord',du:'2027-01-17',au:'2027-01-17',lat:-37.8721,lng:175.6821},
+  {nom:'Hobbiton — à deux',type:'must',region:'Île du Nord',du:'2027-01-17',au:'2027-01-17',lat:-37.8721,lng:175.6821,lotr:true,lotrSites:['Le Comté (The Shire) — toute la trilogie + Hobbit']},
   {nom:'Huka Falls — pause sur la route',type:'pepite',region:'Île du Nord',du:'2027-01-17',au:'2027-01-18',lat:-38.6600,lng:176.0920},
-  {nom:'Tongariro Crossing — avec les amis',type:'must',region:'Île du Nord',du:'2027-01-18',au:'2027-01-21',lat:-39.2000,lng:175.5667},
+  {nom:'Tongariro Crossing — avec les amis',type:'must',region:'Île du Nord',du:'2027-01-18',au:'2027-01-21',lat:-39.2000,lng:175.5667,lotr:true,lotrSites:['Mt Ngauruhoe = Mt Doom (Mordor)', 'Paysages de Mordor — TLdA I & II']},
   {nom:'Taranaki — avec les amis',type:'must',region:'Île du Nord',du:'2027-01-22',au:'2027-01-24',lat:-39.0636,lng:174.0742},
   {nom:'Whanganui — optionnel',type:'pepite',region:'Île du Nord',du:'2027-01-25',au:'2027-01-25',lat:-39.9333,lng:175.0333},
-  {nom:'Wellington',type:'must',region:'Île du Nord',du:'2027-01-26',au:'2027-01-29',lat:-41.2865,lng:174.7762},
+  {nom:'Wellington',type:'must',region:'Île du Nord',du:'2027-01-26',au:'2027-01-29',lat:-41.2865,lng:174.7762,lotr:true,lotrSites:['Weta Workshop (Miramar) — toutes les trilogies', 'Kaitoke Regional Park = Rivendell (45 min)', 'Dry Creek Quarry = Helm\'s Deep']},
   // ② ÎLE DU SUD — début février → mi-juillet
-  {nom:'Picton + Marlborough Sounds',type:'pepite',region:'Île du Sud',du:'2027-01-30',au:'2027-02-01',lat:-41.2967,lng:174.0040},
+  {nom:'Picton + Marlborough Sounds',type:'pepite',region:'Île du Sud',du:'2027-01-30',au:'2027-02-01',lat:-41.2967,lng:174.0040,lotr:true,lotrSites:['Pelorus River = scène des tonneaux (Le Hobbit II)']},
   {nom:'Vignes Marlborough — Work',type:'work',region:'Île du Sud',du:'2027-02-02',au:'2027-02-20',lat:-41.5133,lng:173.9633},
   {nom:'Abel Tasman',type:'must',region:'Île du Sud',du:'2027-02-21',au:'2027-02-25',lat:-40.8667,lng:172.9333},
   {nom:'Golden Bay + Farewell Spit',type:'must',region:'Île du Sud',du:'2027-02-26',au:'2027-03-03',lat:-40.5000,lng:172.7167},
@@ -1569,9 +1583,9 @@ const ITINERAIRE_V3 = [
   {nom:'Franz Josef + Fox + Lake Matheson',type:'must',region:'Île du Sud',du:'2027-05-02',au:'2027-05-03',lat:-43.3833,lng:170.1833},
   {nom:'Haast Pass + Blue Pools',type:'pepite',region:'Île du Sud',du:'2027-05-04',au:'2027-05-04',lat:-44.0833,lng:169.3333},
   {nom:'Wānaka',type:'must',region:'Île du Sud',du:'2027-05-05',au:'2027-05-07',lat:-44.7000,lng:169.1333},
-  {nom:'Arrowtown + Glenorchy',type:'pepite',region:'Île du Sud',du:'2027-05-08',au:'2027-05-09',lat:-44.9500,lng:168.3833},
-  {nom:'Queenstown',type:'must',region:'Île du Sud',du:'2027-05-10',au:'2027-05-12',lat:-45.0312,lng:168.6626},
-  {nom:'Te Anau + Milford Sound',type:'must',region:'Île du Sud',du:'2027-05-13',au:'2027-05-18',lat:-45.4142,lng:167.7194},
+  {nom:'Arrowtown + Glenorchy',type:'pepite',region:'Île du Sud',du:'2027-05-08',au:'2027-05-09',lat:-44.9500,lng:168.3833,lotr:true,lotrSites:['Paradise = Lothlórien & Isengard (TLdA I & II)', '12 Mile Delta = Nen Hithoel — Rauros (TLdA I)', 'Dart River valley (paysages de Rhûn)']},
+  {nom:'Queenstown',type:'must',region:'Île du Sud',du:'2027-05-10',au:'2027-05-12',lat:-45.0312,lng:168.6626,lotr:true,lotrSites:['Kawarau Gorge = Pilliers des Rois (Amon Hen, TLdA I)', 'Remarkables = paysages divers (TLdA & Hobbit)', 'Moke Lake = paysages de Rohan']},
+  {nom:'Te Anau + Milford Sound',type:'must',region:'Île du Sud',du:'2027-05-13',au:'2027-05-18',lat:-45.4142,lng:167.7194,lotr:true,lotrSites:['Mavora Lakes = Forêt de Fangorn & Ithilien (TLdA II & III, 1h30)', 'Fiordland = divers plans aériens']},
   {nom:'Stewart Island + Rakiura',type:'pepite',region:'Île du Sud',du:'2027-05-19',au:'2027-05-22',lat:-46.9000,lng:168.1167},
   {nom:'The Catlins',type:'pepite',region:'Île du Sud',du:'2027-05-23',au:'2027-05-26',lat:-46.4500,lng:169.6667},
   {nom:'Dunedin + Péninsule d\'Otago',type:'must',region:'Île du Sud',du:'2027-05-27',au:'2027-05-30',lat:-45.8788,lng:170.5028},
@@ -1579,11 +1593,11 @@ const ITINERAIRE_V3 = [
   {nom:'Aoraki — Mount Cook',type:'must',region:'Île du Sud',du:'2027-06-01',au:'2027-06-02',lat:-43.5900,lng:170.1400},
   {nom:'Pukaki + Tekapo',type:'must',region:'Île du Sud',du:'2027-06-03',au:'2027-06-05',lat:-44.0100,lng:170.4800},
   {nom:'Akaroa',type:'pepite',region:'Île du Sud',du:'2027-06-06',au:'2027-06-08',lat:-43.8000,lng:172.9667},
-  {nom:'Intérim Christchurch — Work',type:'work',region:'Île du Sud',du:'2027-06-09',au:'2027-07-10',lat:-43.5321,lng:172.6362},
+  {nom:'Intérim Christchurch — Work',type:'work',region:'Île du Sud',du:'2027-06-09',au:'2027-07-10',lat:-43.5321,lng:172.6362,lotr:true,lotrSites:['Mt Sunday (Hakatere) = Edoras, capitale de Rohan (TLdA II), 2h30 de route']},
   {nom:'Hanmer Springs',type:'pepite',region:'Île du Sud',du:'2027-07-11',au:'2027-07-12',lat:-42.5267,lng:172.8233},
   {nom:'Kaikōura — Baleines',type:'must',region:'Île du Sud',du:'2027-07-13',au:'2027-07-14',lat:-42.4000,lng:173.6833},
   // ③ NI RETOUR — mi-juillet → fin octobre
-  {nom:'Wellington — 2e passage + Weta',type:'pepite',region:'Île du Nord',du:'2027-07-16',au:'2027-07-18',lat:-41.2865,lng:174.7762},
+  {nom:'Wellington — 2e passage + Weta',type:'pepite',region:'Île du Nord',du:'2027-07-16',au:'2027-07-18',lat:-41.2865,lng:174.7762,lotr:true,lotrSites:['Weta Workshop & Cave — visite des ateliers', 'Putangirua Pinnacles = Chemin des Morts (TLdA III), 2h30']},
   {nom:'Lac Taupo — Otumuheke + Mine Bay',type:'pepite',region:'Île du Nord',du:'2027-07-19',au:'2027-07-20',lat:-38.6857,lng:176.0702},
   {nom:'Napier + Hawke\'s Bay',type:'pepite',region:'Île du Nord',du:'2027-07-21',au:'2027-07-22',lat:-39.4928,lng:176.9120},
   {nom:'East Cape SH35 — Gisborne → Ōpōtiki',type:'must',region:'Île du Nord',du:'2027-07-23',au:'2027-07-28',lat:-38.1000,lng:178.0000},
@@ -2073,6 +2087,66 @@ const ACTI_SUGGESTIONS = {
   ],
 };
 
+// ══════════════════════════════════════════════
+//  DONNÉES LOTR — Sites de tournage en NZ
+// ══════════════════════════════════════════════
+const LOTR_SITES = [
+  {nom:'Hobbiton — Le Comté', film:'TLdA & Hobbit', lat:-37.8721, lng:175.6821, etape:'Hobbiton'},
+  {nom:'Mt Ngauruhoe — Mt Doom (Mordor)', film:'TLdA I & II', lat:-39.1557, lng:175.6321, etape:'Tongariro'},
+  {nom:'Tongariro — paysages de Mordor', film:'TLdA I & II', lat:-39.2000, lng:175.5667, etape:'Tongariro'},
+  {nom:'Kaitoke Regional Park — Rivendell', film:'TLdA I–III', lat:-41.1133, lng:175.1497, etape:'Wellington'},
+  {nom:"Dry Creek Quarry — Helm's Deep", film:'TLdA II', lat:-41.2165, lng:174.7295, etape:'Wellington'},
+  {nom:'Weta Workshop (Miramar)', film:'TLdA & Hobbit', lat:-41.3165, lng:174.8010, etape:'Wellington'},
+  {nom:'Pelorus River — tonneaux', film:'Hobbit II', lat:-41.3167, lng:173.5833, etape:'Picton'},
+  {nom:'Paradise — Lothlórien & Isengard', film:'TLdA I & II', lat:-44.7667, lng:168.1833, etape:'Arrowtown'},
+  {nom:'12 Mile Delta — Nen Hithoel (Rauros)', film:'TLdA I', lat:-45.1167, lng:168.5167, etape:'Arrowtown'},
+  {nom:'Kawarau Gorge — Pilliers des Rois', film:'TLdA I', lat:-45.0333, lng:168.8333, etape:'Queenstown'},
+  {nom:'Remarkables — paysages divers', film:'TLdA & Hobbit', lat:-45.0500, lng:168.8000, etape:'Queenstown'},
+  {nom:'Mavora Lakes — Fangorn & Ithilien', film:'TLdA II & III', lat:-45.4000, lng:168.0167, etape:'Te Anau'},
+  {nom:'Mt Sunday (Hakatere) — Edoras', film:'TLdA II', lat:-43.7833, lng:171.0333, etape:'Christchurch'},
+  {nom:'Putangirua Pinnacles — Chemin des Morts', film:'TLdA III', lat:-41.5500, lng:175.3333, etape:'Wellington 2e'},
+  {nom:'Poolburn Reservoir — Rohan', film:'TLdA II', lat:-44.9833, lng:169.6833, etape:'Dunedin'},
+];
+
+// ══════════════════════════════════════════════
+//  DONNÉES ÉVÉNEMENTS — Jours fériés NZ 2027 + événements
+// ══════════════════════════════════════════════
+const JOURS_FERIES_NZ = [
+  {date:'2027-01-01', nom:"Jour de l'An", flag:'🎉', type:'national'},
+  {date:'2027-01-04', nom:"Lendemain du Jour de l'An (observé)", flag:'🎉', type:'national'},
+  {date:'2027-01-25', nom:'Wellington Anniversary Day', flag:'🏙️', type:'regional', region:'Wellington'},
+  {date:'2027-02-01', nom:'Auckland Anniversary Day', flag:'🏙️', type:'regional', region:'Auckland'},
+  {date:'2027-02-06', nom:'Waitangi Day', flag:'🇳🇿', type:'national', note:'Fête nationale — cérémonie au Treaty Grounds'},
+  {date:'2027-02-08', nom:'Waitangi Day (observé)', flag:'🇳🇿', type:'national'},
+  {date:'2027-02-13', nom:'Marlborough Wine & Food Festival', flag:'🍷', type:'event', region:'Marlborough', note:'Le plus grand festival de vin de NZ'},
+  {date:'2027-03-22', nom:'Otago Anniversary Day', flag:'🏙️', type:'regional', region:'Otago'},
+  {date:'2027-04-02', nom:'Good Friday', flag:'✝️', type:'national', note:'Commerces fermés'},
+  {date:'2027-04-04', nom:'Easter Sunday', flag:'🐣', type:'event'},
+  {date:'2027-04-05', nom:'Easter Monday', flag:'✝️', type:'national'},
+  {date:'2027-04-25', nom:'Anzac Day', flag:'🎖️', type:'national', note:'Cérémonie à l\'aube'},
+  {date:'2027-04-26', nom:'Anzac Day (observé)', flag:'🎖️', type:'national'},
+  {date:'2027-06-07', nom:"King's Birthday", flag:'👑', type:'national'},
+  {date:'2027-06-19', nom:'Queenstown Winter Festival', flag:'⛷️', type:'event', region:'Queenstown', note:'10 jours de fête — concerts, feux d\'artifice, ski'},
+  {date:'2027-06-25', nom:'Matariki', flag:'⭐', type:'national', note:'Nouvel An maori — feux d\'artifice & cérémonies'},
+  {date:'2027-10-25', nom:'Labour Day', flag:'🔨', type:'national'},
+  {date:'2027-11-04', nom:'Melbourne Cup', flag:'🏇', type:'event', region:'Australie', note:"La course qui arrête l'Australie"},
+  {date:'2027-11-13', nom:'🏆 Finale RWC Sydney', flag:'🏉', type:'event', region:'Sydney', note:"Stade Accor — c'est pour ça qu'on est là !"},
+];
+
+// Détection LOTR par nom (fallback si e.lotr pas set dans Firestore)
+const LOTR_ETAPE_NAMES = ['Hobbiton','Tongariro','Wellington','Picton','Arrowtown','Queenstown','Te Anau','Christchurch','Wellington — 2e'];
+function isLotrEtape(e){
+  if(!e||!e.nom) return false;
+  if(e.lotr) return true;
+  return LOTR_ETAPE_NAMES.some(n=>e.nom.toLowerCase().includes(n.toLowerCase()));
+}
+function getLotrSitesForEtape(e){
+  if(!e) return [];
+  if(e.lotrSites && e.lotrSites.length) return e.lotrSites;
+  const v3 = ITINERAIRE_V3.find(v=>v.nom===e.nom);
+  return v3 && v3.lotrSites ? v3.lotrSites : [];
+}
+
 function getActiSuggestions(nomEtape){
   for(const key of Object.keys(ACTI_SUGGESTIONS)){
     if(nomEtape.toLowerCase().includes(key.toLowerCase())) return ACTI_SUGGESTIONS[key];
@@ -2172,6 +2246,8 @@ function swEtapeDetail(idx){
 
   renderEtdTodos();
   renderEtdActivites();
+  renderEtdLotr();
+  renderEtdEvents();
   renderEtdBudget();
   renderEtdResas();
   sw('etape-detail');
@@ -2404,6 +2480,53 @@ function renderEtdResas(){
   }).join('');
 }
 
+function renderEtdLotr(){
+  const e = etapes[detailEtapeIdx]; if(!e) return;
+  const sec = document.getElementById('etd-lotr-section');
+  if(!sec) return;
+  const lotrSites = getLotrSitesForEtape(e);
+  if(!isLotrEtape(e) || lotrSites.length === 0){ sec.innerHTML=''; sec.style.marginBottom='0'; return; }
+  sec.style.marginBottom='20px';
+  sec.innerHTML = `
+    <div style="font-family:'Aeonik',sans-serif;font-size:10px;font-weight:700;color:#FFD700;text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;padding-left:2px;">💍 Sites Seigneur des Anneaux</div>
+    <div style="background:rgba(255,215,0,.08);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,215,0,.22);border-radius:18px;padding:4px 14px 14px;">
+      ${lotrSites.map((site,i)=>`
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 0;${i>0?'border-top:1px solid rgba(255,215,0,.1)':''}">
+          <div style="width:30px;height:30px;border-radius:8px;background:rgba(255,215,0,.12);border:1px solid rgba(255,215,0,.25);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;">💍</div>
+          <div style="font-family:'Aeonik',sans-serif;font-size:13px;color:rgba(255,255,255,.85);line-height:1.4;">${site}</div>
+        </div>`).join('')}
+    </div>`;
+}
+
+function renderEtdEvents(){
+  const e = etapes[detailEtapeIdx]; if(!e || !e.du || !e.au) return;
+  const sec = document.getElementById('etd-events-section');
+  if(!sec) return;
+  const du = new Date(e.du+'T00:00:00'); du.setHours(0,0,0,0);
+  const au = new Date(e.au+'T00:00:00'); au.setHours(23,59,59,999);
+  const events = JOURS_FERIES_NZ.filter(ev=>{
+    const d = new Date(ev.date+'T12:00:00');
+    return d >= du && d <= au;
+  });
+  if(events.length === 0){ sec.innerHTML=''; sec.style.marginBottom='0'; return; }
+  sec.style.marginBottom='20px';
+  sec.innerHTML = `
+    <div style="font-family:'Aeonik',sans-serif;font-size:10px;font-weight:700;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;padding-left:2px;">📅 Pendant cette étape</div>
+    <div style="background:rgba(255,255,255,.08);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:4px 14px 14px;">
+      ${events.map((ev,i)=>`
+        <div style="padding:10px 0;${i>0?'border-top:1px solid rgba(255,255,255,.07)':''}">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:16px;flex-shrink:0;">${ev.flag}</span>
+            <div style="flex:1;">
+              <div style="font-family:'Aeonik',sans-serif;font-size:13px;font-weight:600;color:#fff;">${ev.nom}</div>
+              <div style="font-family:'Aeonik',sans-serif;font-size:11px;color:rgba(255,255,255,.45);">${fmtDate(ev.date)}${ev.type==='regional'?' · '+ev.region:''}</div>
+            </div>
+          </div>
+          ${ev.note?`<div style="font-family:'Aeonik',sans-serif;font-size:11px;color:rgba(255,220,120,.7);margin-top:3px;padding-left:24px;">${ev.note}</div>`:''}
+        </div>`).join('')}
+    </div>`;
+}
+
 function triggerEtdPhoto(){
   document.getElementById('etd-photo-input')?.click();
 }
@@ -2457,14 +2580,14 @@ function rebuildMapMarkers(){
   nzMarkers.forEach(m=>m.remove()); nzMarkers=[];
   if(nzRoute){ nzRoute.remove(); nzRoute=null; }
   // Ligne itinéraire (filtrée si filtre actif)
-  const visEtapes = carteFilter ? etapes.filter(e=>e.type===carteFilter) : etapes;
+  const visEtapes = carteFilter==='lotr' ? etapes.filter(e=>isLotrEtape(e)) : (carteFilter ? etapes.filter(e=>e.type===carteFilter) : etapes);
   if(visEtapes.length>1){
     nzRoute=L.polyline(visEtapes.map(e=>[e.lat,e.lng]),{color:'rgba(191,254,103,.55)',weight:2,dashArray:'5 8'}).addTo(nzMap);
   }
   const TYPE_DOT_COLOR={must:'#BFFE67',pepite:'#FFC0E9',work:'#8BBFFF'};
   etapes.forEach((e,i)=>{
     const isA=(i===carteIdx);
-    const hidden=carteFilter && e.type!==carteFilter;
+    const hidden = carteFilter==='lotr' ? !isLotrEtape(e) : (carteFilter && e.type!==carteFilter);
     const col=e.type&&TYPE_DOT_COLOR[e.type]?TYPE_DOT_COLOR[e.type]:'rgba(255,255,255,.75)';
     const sz=isA?22:16;
     const fs=isA?9:7;
@@ -2479,6 +2602,19 @@ function rebuildMapMarkers(){
     });
     nzMarkers.push(m);
   });
+  // Marqueurs LOTR (couche dorée visible uniquement avec le filtre LOTR)
+  if(carteFilter==='lotr' && typeof LOTR_SITES!=='undefined'){
+    LOTR_SITES.forEach(site=>{
+      const icon=L.divIcon({
+        html:`<div style="width:28px;height:28px;border-radius:50%;background:#1a1200;border:2px solid #FFD700;box-shadow:0 2px 10px rgba(255,215,0,.5);display:flex;align-items:center;justify-content:center;font-size:14px;">💍</div>`,
+        iconSize:[32,32],iconAnchor:[16,16],className:''
+      });
+      const m=L.marker([site.lat,site.lng],{icon}).addTo(nzMap).on('click',()=>{
+        L.popup({className:'lotr-popup'}).setLatLng([site.lat,site.lng]).setContent(`<b style="color:#1a1200;font-family:sans-serif;font-size:13px;">${site.nom}</b><br><span style="color:#555;font-family:sans-serif;font-size:11px;">${site.film}</span>`).openOn(nzMap);
+      });
+      nzMarkers.push(m);
+    });
+  }
 }
 
 function buildCarteStrip(){
@@ -2487,7 +2623,7 @@ function buildCarteStrip(){
   strip.innerHTML='';
   const enCoursIdx=getEtapeEnCoursIdx();
   etapes.forEach((e,i)=>{
-    if(carteFilter && e.type!==carteFilter) return; // filtre carte
+    if(carteFilter==='lotr' ? !isLotrEtape(e) : (carteFilter && e.type!==carteFilter)) return; // filtre carte
     const mc=document.createElement('div');
     mc.className='carte-mc'+(i===carteIdx?' active':'');
     mc.dataset.ri=i; // vrai index dans etapes[]
@@ -2738,6 +2874,25 @@ function updateHomeNotif(){
         setPhoto('');
         setGreen(false);
       }
+    }
+  }
+
+  // Prochain événement dans les 14 jours → badge doré dans la card
+  const eventLineEl = document.getElementById('home-event-line');
+  if(eventLineEl && typeof JOURS_FERIES_NZ !== 'undefined'){
+    const inFuture = JOURS_FERIES_NZ.filter(ev=>{
+      const d = new Date(ev.date+'T12:00:00');
+      const diff = Math.ceil((d - today0)/(1000*3600*24));
+      return diff >= 0 && diff <= 14;
+    }).sort((a,b)=>new Date(a.date)-new Date(b.date));
+    if(inFuture.length > 0){
+      const ev = inFuture[0];
+      const diff = Math.ceil((new Date(ev.date+'T12:00:00') - today0)/(1000*3600*24));
+      const when = diff === 0 ? "aujourd'hui !" : diff === 1 ? 'demain' : 'dans '+diff+' jours';
+      eventLineEl.textContent = ev.flag+' '+ev.nom+' — '+when;
+      eventLineEl.style.display = '';
+    } else {
+      eventLineEl.style.display = 'none';
     }
   }
 
